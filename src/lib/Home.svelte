@@ -161,12 +161,12 @@
 						{#if item.href === '/about'}
 							<div class="profile-row">
 								<a class="bio" href={item.href}>
-									<img class="portrait" src={mediaUrl(profile.image)} alt="" loading="lazy" />
-									<div>
+									<div class="bio-copy">
 										<strong>{profile.title}</strong>
 										<p class="affiliation">{profile.affiliation}</p>
 										<p>{profile.summary}</p>
 									</div>
+									<img class="portrait" src={mediaUrl(profile.image)} alt="" loading="lazy" />
 								</a>
 								<TechStack />
 								<Contributions />
@@ -271,10 +271,34 @@
 	.directory #about .copy { gap: 30px }
 	.directory #about h2 a { position: relative }
 	#about .profile-row { grid-template-columns: minmax(0, 1fr); gap: 30px }
-	#about .bio { flex-direction: row; gap: clamp(16px, 2vw, 28px); text-align: left; align-items: center; justify-content: flex-start }
+	#about .bio {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) clamp(104px, 13vw, 176px);
+		align-items: center;
+		gap: clamp(16px, 2vw, 28px);
+		text-align: left;
+	}
 	#about .bio > div { min-width: 0 }
+	#about .bio strong {
+		display: block;
+		font-size: clamp(42px, 5.6vw, 78px);
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: -.05em;
+	}
+	#about .bio .affiliation {
+		margin-top: 10px;
+		font-size: clamp(16px, 1.7vw, 22px);
+		color: var(--ink);
+	}
+	#about .bio p {
+		margin-top: 16px;
+		font-size: 16px;
+		line-height: 1.8;
+		white-space: pre-line;
+	}
+	#about .bio .portrait { width: 100%; justify-self: end }
 	#work .excerpt { color: var(--muted); font-size: 15px; line-height: 1.65; margin: 6px 0; display: -webkit-box; -webkit-box-orient: vertical; line-clamp: 2; -webkit-line-clamp: 2; overflow: hidden }
-	#about .bio p { margin-top: 8px; font-size: 16px; line-height: 1.6 }
 	.item-title { display: flex; align-items: flex-start; gap: 6px }
 	.item-title strong { min-width: 0 }
 	.external-mark { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--muted) }
@@ -326,15 +350,14 @@
 		}
 		#about .profile-row { gap: 16px }
 		#about .bio {
-			flex-direction: column;
-			align-items: center;
-			justify-content: center;
+			grid-template-columns: minmax(0, 1fr);
+			justify-items: center;
 			text-align: center;
-			gap: 10px;
+			gap: 16px;
 		}
-		#about .bio img { width: 60px }
-		#about .bio strong { font-size: 18px }
-		#about .bio p { margin-top: 4px; font-size: 14px; line-height: 1.5; margin-inline: auto }
+		#about .bio .portrait { order: -1; width: 84px; justify-self: center }
+		#about .bio strong { font-size: clamp(34px, 9vw, 48px) }
+		#about .bio p { margin-top: 8px; font-size: 14px; line-height: 1.6; margin-inline: auto }
 		#work .gallery {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 10px;

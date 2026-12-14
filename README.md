@@ -2,6 +2,29 @@
 
 Riki Maeda のポートフォリオサイト。
 
+## 技術スタック
+
+| 分野 | 使用技術 |
+| --- | --- |
+| フレームワーク | [SvelteKit 3](https://svelte.dev/docs/kit) / [Svelte 5](https://svelte.dev/)（runes） |
+| 言語 | TypeScript |
+| ビルド | Vite 8 / pnpm |
+| ホスティング | Cloudflare（`@sveltejs/adapter-cloudflare`） |
+| コンテンツ管理 | Markdown + frontmatter（`marked` / `yaml`） |
+| 画像生成 | `@resvg/resvg-js`（記事カバーをビルド時に生成） |
+| 画像配信 | Cloudflare R2（`PUBLIC_R2_BASE_URL`） |
+| タイポグラフィ | @fontsource（Space Grotesk / Michroma） |
+| 表現 | Canvas 2D（星空・ポインターグロー）、CSS アニメーション、ライト/ダークテーマ |
+| 動作環境 | Node.js 24 |
+
+主な構成は次のとおりです。
+
+- トップ、About、Work、Article、Background を SvelteKit のルーティングで構成しています。
+- Work・Article・Background のコンテンツは Markdown の frontmatter で管理し、`/work/[slug]`、`/article/[slug]` の動的ルートで表示します。
+- 記事カバー画像は `pnpm dev` / `pnpm build` 時に `scripts/generate-article-covers.mjs` が生成します。
+- GitHub のコントリビューションはサーバーエンドポイント（`src/routes/contributions/+server.ts`）経由で取得し、1時間キャッシュします。
+- 画像などの静的アセットは Cloudflare R2 から配信できます（未設定時はローカルの `static/` を使用）。
+
 ## ローカル開発
 
 SvelteKit、TypeScript、Cloudflare アダプターを使用しています。

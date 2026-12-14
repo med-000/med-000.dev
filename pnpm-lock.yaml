@@ -17,6 +17,9 @@ importers:
       marked:
         specifier: ^18.4.1
         version: 18.4.1
+      simple-icons:
+        specifier: ^16.41.0
+        version: 16.41.0
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -1106,6 +1109,10 @@ packages:
       '@types/node':
         optional: true
 
+  simple-icons@16.41.0:
+    resolution: {integrity: sha512-29nOUWjDlGmcPn2IOPbYRsvDDPnQgtI3WHv2Fm/BD4eVe8rtdf+h07v4rAEco0B/jx9H3vsFjPbKZzrbzs/xbQ==}
+    engines: {node: '>=0.12.18'}
+
   sirv@3.0.2:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
     engines: {node: '>=18'}
@@ -2114,6 +2121,8 @@ snapshots:
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
       '@types/node': 26.6.12
+
+  simple-icons@16.41.0: {}
 
   sirv@3.0.2:
     dependencies:
