@@ -6,6 +6,8 @@
 	import '@fontsource-variable/space-grotesk/index.css';
 	import '@fontsource/michroma/index.css';
 	import { socialIcons } from '#lib/socialIcons.ts';
+	import { mediaUrl } from '#lib/media.ts';
+	import PointerGlow from '#lib/PointerGlow.svelte';
 	import './style.css';
 
 	const footerLinks = [
@@ -25,7 +27,7 @@
 		const mode = getComputedStyle(root).colorScheme === 'dark' ? 'light' : 'dark';
 		root.dataset.theme = mode;
 		try {
-			localStorage.setItem('cosmedrk-theme', mode);
+			localStorage.setItem('med-000-theme', mode);
 		} catch {
 			// The current page still works when storage is disabled.
 		}
@@ -33,15 +35,14 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href="/orbit.svg" />
-	<title>{index >= 0 ? sections[index].name + ' | cosmedrk.dev' : 'cosmedrk.dev'}</title>
+	<link rel="icon" href={mediaUrl('/orbit.svg')} />
+	<title>{index >= 0 ? sections[index].name + ' | med-000.dev' : 'med-000.dev'}</title>
 </svelte:head>
 
 <svelte:window onkeydown={(e) => { if (e.key === 'Escape') open = false; }} />
 <div class="shell" class:inner={index >= 0}>
-	<div class="sky" aria-hidden="true"></div>
 	<header id="top">
-		<a href="/" class="brand" onclick={() => open = false}><img hidden src="/orbit.svg" alt="" width="36" height="36"/>cosmedrk.dev</a>
+		<a href="/" class="brand" onclick={() => open = false}><img hidden src={mediaUrl('/orbit.svg')} alt="" width="36" height="36"/>med-000.dev</a>
 		<button class="menu" aria-label="メニュー" aria-controls="navigation" aria-expanded={open} onclick={() => open = !open}>
 			<span></span><span></span>
 		</button>
@@ -76,7 +77,7 @@
 		{/if}
 	{/key}
 	<footer>
-		<a href="/" class="signature">© {new Date().getFullYear()} cosmedrk.dev</a>
+		<a href="/" class="signature">© {new Date().getFullYear()} med-000.dev</a>
 		<svg class="phases" viewBox="0 0 134 14" width="134" height="14" aria-hidden="true" fill="currentColor">
 			<g fill="none" stroke="currentColor">
 				{#each [7, 27, 47, 67, 87, 107, 127] as x}
@@ -103,3 +104,4 @@
 		</a>
 	</footer>
 </div>
+<PointerGlow />

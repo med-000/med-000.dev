@@ -1,4 +1,5 @@
-export const bodies = ['Moon', 'Saturn', 'Black Hole'] as const;
+export const scenes = ['Spiral Galaxy', 'Jupiter', 'Mars', 'Ring Nebula'] as const;
+export const bodies = ['Moon', 'Saturn', 'Black Hole', ...scenes] as const;
 type Body = typeof bodies[number];
 
 export function drawBody(canvas: HTMLCanvasElement, body: Body) {
@@ -18,7 +19,11 @@ export function drawBody(canvas: HTMLCanvasElement, body: Body) {
 	const brush = { ctx, radius, random, dot };
 	if (body === 'Moon') drawMoon(brush);
 	else if (body === 'Saturn') drawSaturn(brush);
-	else drawBlackHole(brush);
+	else if (body === 'Black Hole') drawBlackHole(brush);
+	else if (body === 'Spiral Galaxy') galaxy(brush);
+	else if (body === 'Jupiter') jupiter(brush);
+	else if (body === 'Mars') mars(brush);
+	else nebula(brush);
 }
 
 type Brush = {
@@ -206,5 +211,93 @@ function drawBlackHole({ctx, radius, random, dot}: Brush) {
 		const a = i*Math.PI*2/330;
 		dot(radius*Math.cos(a),radius*Math.sin(a),2.2-1.3*Math.cos(a));
 	}
+	ctx.fill();
+}
+
+// Draw in opacity bands so thousands of dots share a single fill.
+function dust({ctx, dot}: Brush, count: number, sample: (i: number) => [number, number, number]) {
+	for (let layer = 0; layer < 4; layer++) {
+		ctx.beginPath();
+		ctx.globalAlpha = .24 + layer * .25;
+		for (let i = layer; i < count; i += 4) {
+			const [x, y, size] = sample(i);
+			dot(x, y, size);
+		}
+		ctx.fill();
+	}
+	ctx.globalAlpha = 1;
+}
+
+function galaxy(brush: Brush) {
+	const {ctx, random} = brush;
+	ctx.rotate(-.4);
+	dust(brush, 34000, i => {
+		const r = 680 * random() ** 1.35;
+		const haze = random() < .25;
+		const angle = Math.log(1 + r / 80) * 2.9 + (i % 3) * Math.PI * 2 / 3
+			+ (random() + random() - 1) * (haze ? 6 : .68);
+		const y = r * Math.sin(angle) * .49 + (random() - .5) * (haze ? 190 : 55);
+		return [r * Math.cos(angle), y, (.65 + 2.5 * random() ** 2) * (1.35 - r / 1100)];
+	});
+}
+
+function jupiter(brush: Brush) {
+	const {ctx, random, dot} = brush;
+	ctx.rotate(.18);
+	const radius = 402;
+	ctx.beginPath();
+	for (let y = -400; y <= 400; y += 8) {
+		for (let x = -400; x <= 400; x += 8) {
+			const z = Math.sqrt(radius ** 2 - x*x - y*y);
+			if (!z) continue;
+			const storm = Math.hypot((x - 120) / 88, (y - 103) / 45);
+			const latitude = y + .13*z + 6*Math.sin(x/60 + y/13) + 3*Math.cos(x/18 + y/6)
+				+ 26*Math.sin(storm*3) * Math.exp(-storm);
+			const band = .64 + .22*Math.cos(latitude/18) + .12*Math.sin(latitude/5);
+			const light = Math.max(.08, (.88*z - .65*x - .36*y) / radius);
+			const tone = storm < 1.25 ? .59 + .37*Math.cos(storm*7) : band;
+			dot(x, y, Math.min(4.5, (.38 + 4.2*tone + random()*.55) * Math.sqrt(light)));
+		}
+	}
+	ctx.fill();
+	for (const [x,y,r] of [[-582,48,21],[530,-138,15],[656,-196,9]]) {
+		ctx.beginPath();
+		dot(x,y,r);
+		ctx.fill();
+	}
+}
+
+function mars({ctx, random, dot}: Brush) {
+	const radius = 388;
+	ctx.rotate(-.12);
+	for (let y = -radius; y <= radius; y += 7) {
+		ctx.beginPath();
+		for (let x = -radius; x <= radius; x += 7) {
+			const depth = Math.sqrt(radius*radius - x*x - y*y);
+			if (!depth) continue;
+			const dunes = Math.sin(x/48 + Math.sin(y/75)*2) * Math.cos(y/31) + Math.sin((x+y)/13)*.32;
+			const basin = Math.hypot((x+105)/90, (y-70)/55);
+			const terrain = basin < 1 ? -.35 : dunes*.18;
+			const light = Math.max(.12, (.8*depth + .32*x - .12*y)/radius);
+			const size = Math.max(.5, (2.1 + terrain + random()*.9)*Math.sqrt(light));
+			dot(x, y, size);
+		}
+		ctx.fill();
+	}
+}
+
+function nebula(brush: Brush) {
+	const {ctx, random} = brush;
+	ctx.rotate(.56);
+	dust(brush, 30000, i => {
+		const a = random()*Math.PI*2;
+		const wave = 15*Math.sin(9*a) + 8*Math.cos(21*a) + 5*Math.sin(47*a);
+		const ring = i % 3 === 0 ? 315 : 405;
+		const r = ring + wave + (random()+random()-1)*115;
+		return [Math.cos(a)*r, Math.sin(a)*r*.72, .65 + 2.8*random()**2];
+	});
+	dust(brush, 1400, () => [(random()-.5)*1240,(random()-.5)*390,.6+random()**6*3.8]);
+	ctx.beginPath();
+	brush.dot(0,0,8);
 	ctx.fill();
 }

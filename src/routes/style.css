@@ -1,7 +1,10 @@
 :root {
 	color-scheme: light;
-	--dots-filter: none;
-	--moon-filter: invert(1);
+	--dots-filter: opacity(.78);
+	--star-opacity: .45;
+	--glow-opacity: .35;
+	--stack-filter: brightness(.36);
+	--moon-filter: invert(1) contrast(1.06);
 }
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme]) { color-scheme: dark }
@@ -9,9 +12,13 @@
 :root[data-theme="dark"] { color-scheme: dark }
 :root {
 	--bg: light-dark(#fafaf8, #050505);
-	--ink: light-dark(#111, #fafafa);
-	--muted: light-dark(#606060, #bbb);
-	--line: light-dark(#0003, #fff4);
+	--surface: light-dark(#ffffff, rgba(255, 255, 255, .04));
+	--surface-subtle: light-dark(#f2f2ee, rgba(255, 255, 255, .055));
+	--ink: light-dark(#141413, #fafafa);
+	--muted: light-dark(#666662, #bbb);
+	--line: light-dark(rgba(20, 20, 19, .12), #fff4);
+	--card-shadow: light-dark(0 1px 2px rgba(20, 20, 19, .04), none);
+	--card-shadow-hover: light-dark(0 10px 26px rgba(20, 20, 19, .08), none);
 }
 * { box-sizing: border-box }
 body {
@@ -32,16 +39,6 @@ a { color: inherit; text-decoration: none }
 	display: flex;
 	flex-direction: column;
 	padding: 0 var(--edge);
-}
-.shell:not(.inner) .sky { display: none }
-.sky {
-	filter: var(--moon-filter);
-	position: absolute;
-	z-index: -1;
-	inset: 0;
-	background: url(/moon.png) no-repeat left 8vw top 0;
-	background-size: 100vw auto;
-	mask-image: linear-gradient(transparent, #0004 7svh, black 17svh, black 68%, transparent 94%);
 }
 header, .brand, header nav, .eyebrow {
 	display: flex;
@@ -141,31 +138,26 @@ h1 {
 	letter-spacing: -.054em;
 	font-weight: 500;
 }
-.inner .sky { opacity: .55; background-position: left 22vw top; background-size: 100vw auto }
-.detail { padding: 10svh 0 8svh 2vw }
-.detail h1 { font-size: 8vw; margin: .2em 0 .5em -.05em }
+.detail { padding: 10svh 0 8svh }
+.detail h1 { font-size: min(8vw, 112px); margin: .2em 0 .5em -.05em }
 .detail section {
-	width: min(52vw, 660px);
+	width: 100%;
 	border-top: 1px solid var(--line);
 	padding: 32px 0;
 	font-size: 15px;
 }
 .detail h2 { font-weight: 500; margin: 0; letter-spacing: -.03em; font-size: 26px }
-.detail p { line-height: 2; color: var(--muted); margin: 16px 0 }
+.detail p { line-height: 2; color: var(--muted); margin: 16px 0; max-width: 74ch }
 .project img { width: 100%; aspect-ratio: 3; object-fit: cover; object-position: center 24%; margin-bottom: 20px }
 .detail a:hover { text-decoration: underline; text-underline-offset: 5px }
 .next { display: inline-block; padding: 16px 0; text-transform: uppercase; letter-spacing: .12em }
 @media (prefers-reduced-motion: no-preference) {
 	a, svg { transition: color .25s, border-color .25s, transform .3s }
-	main { animation: arrive .55s ease-out }
+	main:not(.journey) { animation: arrive .55s ease-out }
 	header nav a::after { transition: transform .22s ease-out }
 	.back-top:hover svg { transform: translateY(-4px) }
 	@keyframes arrive { from { opacity: 0; transform: translateY(9px) } }
 }
-@media (max-aspect-ratio: 7/5) {
-	.sky { background-size: 130vw auto; background-position: left -4vw top 10svh; mask-image: linear-gradient(transparent 10svh, black 20svh, black 55svh, transparent min(83svh, 82vw)) }
-}
-
 @media (max-width: 740px) {
 	.shell { --edge: 6vw; --header-height: 72px }
 	.theme { margin-left: auto }
@@ -202,16 +194,9 @@ h1 {
 	.phases { grid-area: 1 / 1 / 2 / -1; justify-self: center; width: 110px }
 	.signature { font-size: 11px }
 	.footer-links svg { width: 18px; height: 18px }
-	.sky {
-		background-size: auto 59svh;
-		background-position: 52% 0;
-		mask-image: linear-gradient(transparent, #0004 6svh, black 12svh, black 20svh, transparent 49svh);
-	}
 	.eyebrow { font-size: 10px; gap: 10px }
-	.inner .sky { background-position: left top; background-size: 145vw auto; opacity: .35 }
 	.detail { padding: 13svh 0 5svh }
 	.detail h1 { font-size: 15vw }
-	.detail section { width: 100% }
 }
 
 @media (max-width: 500px) {
@@ -237,6 +222,9 @@ button { cursor: pointer; color: inherit }
 .brand img { filter: var(--moon-filter) }
 :root[data-theme="dark"] {
 	--dots-filter: invert(1);
+	--star-opacity: 1;
+	--glow-opacity: 1;
+	--stack-filter: none;
 	--moon-filter: none;
 	.sun { display: block }
 	.moon { display: none }
@@ -244,6 +232,9 @@ button { cursor: pointer; color: inherit }
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme]) {
 		--dots-filter: invert(1);
+		--star-opacity: 1;
+		--glow-opacity: 1;
+		--stack-filter: none;
 		--moon-filter: none;
 		.sun { display: block }
 		.moon { display: none }
@@ -256,24 +247,71 @@ button { cursor: pointer; color: inherit }
 	align-items: center;
 	min-height: calc(100dvh - var(--header-height));
 }
-.directory { width: min(100%, 1200px); margin-inline: auto }
+.directory { width: min(100%, 1620px); margin-inline: auto }
+.transit {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	filter: var(--dots-filter);
+}
+.scene { width: 100%; filter: var(--dots-filter); pointer-events: none }
+.directory .copy {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	min-height: min(78svh, 626px);
+	gap: 28px;
+	position: relative;
+	z-index: 1;
+}
+.directory #about .copy,
+.directory #background .copy { justify-content: flex-start; }
+.directory section:nth-child(even) .scene { grid-column: 2; grid-row: 1 }
+.directory section:nth-child(even) .copy { grid-column: 1; grid-row: 1 }
+.directory section:nth-child(odd) .copy { grid-column: 2; grid-row: 1 }
+.directory section:nth-child(even) { grid-template-columns: minmax(0,1fr) 30% }
+.directory section:nth-child(n) .scene {
+	position: absolute;
+	width: 100vw;
+	max-width: none;
+	left: 0;
+	top: 50%;
+	opacity: .3;
+	transform: translate(-45%, -50%);
+	mask-image: linear-gradient(to right, black 0%, black 48%, transparent 70%);
+}
+.directory section:nth-child(even) .scene {
+	left: auto;
+	right: 0;
+	transform: translate(35%, -50%);
+	mask-image: linear-gradient(to left, black 0%, black 42%, transparent 65%);
+}
+@media (min-width: 741px) {
+	.directory #background .scene { transform: translate(-40%, -50%); mask-image: linear-gradient(to right, black 0%, black 45%, transparent 67%) }
+	.directory #article .scene { transform: translate(30%, -50%) }
+}
+
 .directory section {
+	position: relative;
+	clip-path: inset(0 -100vw);
 	display: grid;
-	grid-template-columns: minmax(0, 1fr);
+	grid-template-columns: 30% minmax(0,1fr);
+	align-items: center;
 	align-content: center;
-	min-height: 86svh;
-	gap: clamp(32px, 5svh, 64px);
-	padding: clamp(56px, 9svh, 120px) 0;
-	border-top: 1px solid var(--line);
+	min-height: 100svh;
+	gap: 4%;
+	padding: clamp(32px, 5svh, 64px) 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-	html:has(.home) { scroll-snap-type: y proximity }
+	html:has(.home) { scroll-snap-type: y mandatory }
 	.shell:has(.home) > header { scroll-snap-align: start }
-	.directory section { scroll-snap-align: center }
+	.directory section { scroll-snap-align: start }
 	.home + footer { scroll-snap-align: end }
 
 	@supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
-		.directory section > * {
+		.directory section > .copy {
 			animation: section-enter linear both;
 			animation-timeline: view();
 			animation-range: entry 0% entry 85%;
@@ -285,20 +323,20 @@ button { cursor: pointer; color: inherit }
 		}
 	}
 }
-.directory h2 { margin: 0; font-size: clamp(34px, 4.3vw, 68px); font-weight: 500; letter-spacing: -.05em }
+.directory h2 { margin: 0; font-size: clamp(40px, 4.7vw, 68px); font-weight: 500; letter-spacing: -.06em }
 .directory h2 a { display: flex; gap: 14px; align-items: center }
 .directory h2 span {
 	display: grid;
 	place-items: center;
 	margin-left: auto;
-	width: 44px;
-	height: 44px;
+	width: 32px;
+	height: 32px;
 	border: 1px solid var(--line);
 	border-radius: 50%;
 }
 .directory h2 a:is(:hover,:focus-visible) span { background: var(--ink); color: var(--bg) }
 .directory a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px }
-.directory small { color: var(--muted); font-size: 12px; letter-spacing: .08em }
+.directory small { color: var(--muted); font-size: 14px; letter-spacing: .08em }
 .directory strong { font-weight: 500; line-height: 1.5 }
 .profile-row {
 	display: grid;
@@ -310,9 +348,9 @@ button { cursor: pointer; color: inherit }
 	.profile-row { grid-template-columns: minmax(0, 1fr); gap: 24px }
 }
 .bio { display: flex; gap: clamp(16px, 2.5vw, 44px); align-items: center }
-.portrait { aspect-ratio: 1; border-radius: 50%; background: white; border: 1px solid var(--line); object-fit: contain }
-.bio img { width: clamp(88px, 8vw, 112px); flex: none }
-.bio strong { font-size: clamp(17px, 1.6vw, 26px) }
+.portrait { aspect-ratio: 1; border-radius: 50%; background: white; border: 1px solid var(--line); box-shadow: var(--card-shadow); object-fit: contain }
+.bio img { width: 76px; flex: none }
+.bio strong { font-size: 20px }
 .affiliation + p { white-space: pre-line }
 .bio .affiliation, .detail .affiliation { margin-top: 4px; color: var(--ink); word-break: keep-all }
 .bio p { margin: 8px 0 0; max-width: 39em; color: var(--muted); font-size: 15px; line-height: 1.9 }
@@ -320,57 +358,110 @@ button { cursor: pointer; color: inherit }
 .detail article + article { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 32px }
 .detail article { scroll-margin-top: 36px }
 .detail time, .directory time { display: block; margin-bottom: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--muted) }
-.gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(14px, 2vw, 28px) }
+.directory .gallery { display: grid; grid-template-columns: repeat(3,minmax(180px,1fr)); gap: 12px }
 .thumbnail {
+	position: relative;
 	display: block;
+	width: 100%;
 	overflow: hidden;
 	aspect-ratio: 1200 / 630;
-	border-radius: 12px;
-	background: color-mix(in srgb, var(--ink) 5%, var(--bg));
-	margin-bottom: 16px;
+	border-radius: 8px;
+	border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+	background: var(--surface-subtle);
+	margin-bottom: 10px;
 }
-.thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover }
-.gallery strong { display: block; font-size: clamp(16px, 1.3vw, 19px); letter-spacing: -.015em; text-wrap: pretty }
+.thumbnail img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center }
+.gallery strong { display: block; font-size: 17px; letter-spacing: -.015em; text-wrap: pretty }
 .gallery time { margin: 7px 0 0 }
 @media (prefers-reduced-motion: no-preference) {
 	.thumbnail img { transition: transform .35s ease }
-	.gallery a:is(:hover, :focus-visible) img { transform: scale(1.035) }
+	.gallery .card:is(:hover, :focus-within) img { transform: scale(1.035) }
 }
 .bio:hover strong { text-decoration: underline; text-underline-offset: 4px }
 .timeline { list-style: none; margin: 0; padding: 0 }
 .timeline li + li { border-top: 1px solid var(--line) }
-.timeline a { display: grid; grid-template-columns: 40px minmax(0,1fr) minmax(230px, 30%) 8ch; align-items: center; gap: 16px; padding: 18px 0; font-size: 15px }
-.timeline a:hover { background: color-mix(in srgb, var(--ink) 4%, transparent) }
+.timeline a {
+	display: grid;
+	grid-template-columns: 38px minmax(0, 1fr) auto 7ch;
+	align-items: center;
+	gap: 16px;
+	padding: 20px 16px;
+	border-radius: 10px;
+	font-size: 16px;
+	line-height: 1.5;
+	transition: background-color .2s ease;
+}
+.timeline a:hover { background: var(--surface-subtle) }
 .event-icon {
 	display: grid;
 	place-items: center;
-	width: 38px;
-	height: 38px;
-	font-size: 19px;
+	width: 36px;
+	height: 36px;
+	font-size: 18px;
 	border-radius: 50%;
-	background: color-mix(in srgb, var(--ink) 5%, var(--bg));
-	filter: grayscale(1);
+	border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+	background: var(--surface-subtle);
+	filter: grayscale(.85);
 }
 .tags { display: flex; gap: 6px; flex-wrap: wrap }
-.tags span { padding: 4px 8px; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 5px; font-size: 12px; color: var(--muted) }
+.timeline .tags { justify-content: flex-end }
+.tags span { padding: 4px 8px; background: var(--surface-subtle); border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 5px; font-size: 12px; color: var(--muted) }
 .timeline time { text-align: right; margin: 0 }
-.timeline li:first-child a { padding-top: 0 }
-.timeline li:last-child a { padding-bottom: 0 }
+@media (min-width: 741px) and (max-width: 1100px) {
+	.directory .gallery { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(65%, 232px); overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 10px }
+	.directory .gallery .card { scroll-snap-align: start }
+}
 @media (max-width: 740px) {
+	html:has(.home) { scroll-snap-type: y proximity }
+	.directory section:nth-child(n) {
+		--pad-top: 20px;
+		--pad-bottom: 24px;
+		grid-template-columns: minmax(0,1fr);
+		grid-template-rows: auto auto minmax(0, 1fr);
+		align-items: start;
+		align-content: stretch;
+		min-height: 100svh;
+		padding: var(--pad-top) 0 var(--pad-bottom);
+		gap: 10px;
+	}
+	.directory section:nth-child(n) .copy {
+		display: contents;
+		animation: none;
+	}
+	.directory section:nth-child(n) h2 {
+		grid-column: 1;
+		grid-row: 1;
+	}
+	.directory section:nth-child(n) .scene,
+	.directory section:nth-child(even) .scene {
+		position: relative;
+		z-index: 0;
+		grid-column: 1;
+		grid-row: 2;
+		left: auto;
+		right: auto;
+		top: auto;
+		margin: 8px auto 10px;
+		width: auto;
+		max-width: 100%;
+		height: clamp(104px, 17svh, 152px);
+		aspect-ratio: 1500 / 1020;
+		justify-self: center;
+		transform: none;
+		opacity: .85;
+		mask-image: none;
+	}
 	.hero { flex-direction: column; justify-content: center }
-	.directory section { min-height: 76svh; padding: 48px 0; gap: 30px }
-	.directory h2 span { width: 36px; height: 36px }
+
+	.directory h2 span { width: 34px; height: 34px; flex-shrink: 0 }
+	.directory h2 { font-size: clamp(40px, 11.5vw, 58px); line-height: 1 }
+	.directory h2 a { gap: 10px }
+	.directory small { white-space: nowrap }
 	.event-icon { width: 30px; height: 30px; font-size: 16px }
-	.bio { align-items: start }
-	.bio img { width: clamp(58px, 17vw, 88px) }
-	.bio strong { font-size: 15px }
-	.bio p { font-size: 13px }
-	.gallery { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(80%, 300px); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px }
-	.gallery a { scroll-snap-align: start; font-size: 15px; outline-offset: -2px }
-	.timeline a { grid-template-columns: 30px 1fr auto; gap: 8px 10px; font-size: 14px }
-	.timeline .tags { grid-area: 2 / 2 / 3 / -1 }
+	.timeline a { grid-template-columns: 32px 1fr auto; gap: 8px 12px; padding: 16px 12px; font-size: 14px }
+	.timeline .tags { grid-area: 2 / 2 / 3 / -1; justify-content: flex-start }
 	.timeline time { font-size: 11px }
-	.gallery a:focus-visible { outline-offset: -2px }
+	.gallery .card-link:focus-visible { outline-offset: -2px }
 }
 
 .celestial {

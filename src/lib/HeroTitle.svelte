@@ -52,7 +52,7 @@
 </script>
 
 <div class="intro">
-	<h1>cosmedrk.dev</h1>
+	<h1>med-000.dev</h1>
 	<form onsubmit={navigate}>
 		<label for="page-command" aria-hidden="true">&gt;</label>
 		<div class="line">
@@ -122,7 +122,8 @@
 		padding: 6px 7px 6px 20px;
 		border: 1px solid var(--line);
 		border-radius: 32px;
-		background: color-mix(in srgb, var(--bg) 78%, transparent);
+		background: color-mix(in srgb, var(--surface) 90%, transparent);
+		box-shadow: var(--card-shadow);
 		backdrop-filter: blur(12px);
 	}
 	label { display: none }
@@ -163,10 +164,10 @@
 			position: absolute;
 			inset: calc(100% + 8px) 0 auto;
 			padding: 5px;
-			background: var(--bg);
+			background: var(--surface);
 			border: 1px solid var(--line);
 			border-radius: 18px;
-			box-shadow: 0 8px 24px #0001;
+			box-shadow: var(--card-shadow-hover);
 		}
 		#commands { max-height: 30dvh; overflow: auto }
 		#commands button {
@@ -193,7 +194,7 @@
 			width: min(100%, 420px);
 			margin: clamp(24px, 3vw, 48px) auto 0;
 			padding: 6px 8px 6px 12px;
-			background: color-mix(in srgb, var(--ink) 3%, var(--bg));
+			background: var(--surface);
 			font: 16px/1.5 Menlo, Consolas, monospace;
 		}
 		form:focus-within { border-color: var(--muted) }

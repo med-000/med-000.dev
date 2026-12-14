@@ -41,10 +41,12 @@
 		d: ['▓▓▓▓ ', '▓   ▓', '▓   ▓', '▓   ▓', '▓▓▓▓ '],
 		r: ['▓▓▓▓ ', '▓   ▓', '▓▓▓▓ ', '▓  ▓ ', '▓   ▓'],
 		k: ['▓   ▓', '▓  ▓ ', '▓▓▓  ', '▓  ▓ ', '▓   ▓'],
+		'-': ['     ', '     ', '▓▓▓▓▓', '     ', '     '],
+		'0': [' ▓▓▓ ', '▓   ▓', '▓   ▓', '▓   ▓', ' ▓▓▓ '],
 		'.': [' ', ' ', ' ', ' ', '▓'],
 		v: ['▓   ▓', '▓   ▓', '▓   ▓', ' ▓ ▓ ', '  ▓  ']
 	};
-	const title = 'cosmedrk.dev';
+	const title = 'med-000.dev';
 	const rows = Array.from({ length: 5 }, (_, i) =>
 		[...title].map(letter => glyphs[letter][i]).join(' ')
 	);
@@ -56,7 +58,7 @@
 
 <div class="terminal">
 	<div class="titlebar" aria-hidden="true"></div>
-	<div class="prompt" aria-hidden="true"><span class="prefix"><span class="host">med@cosmedrk.dev</span> ~ $</span> <b>whoami</b></div>
+	<div class="prompt" aria-hidden="true"><span class="prefix"><span class="host">med@med-000.dev</span> ~ $</span> <b>whoami</b></div>
 	<h1 aria-label={title}>
 		<span class="reveal">
 			<svg viewBox="0 0 {rows[0].length*10} 80" aria-hidden="true">
@@ -100,7 +102,7 @@
 			</svg>
 		</button>
 		<div class="meta">
-			<span class="model" aria-hidden="true">model <b>cosmedrk-v1</b></span>
+			<span class="model" aria-hidden="true">model <b>med-000-v1</b></span>
 		</div>
 	</div>
 </div>
@@ -267,7 +269,7 @@
 			background: color-mix(in srgb, var(--accent) 16%, var(--bg));
 		}
 		.terminal::before {
-			content: 'cosmedrk-v1';
+			content: 'med-000-v1';
 			grid-row: 2;
 			color: var(--muted);
 			font-size: 12px;

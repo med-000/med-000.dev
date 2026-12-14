@@ -19,7 +19,7 @@ function snapshot(body: HTMLCanvasElement, view: DOMRect, scale: number) {
 
 // Sample equal amounts of ink in scanline order. Dense rings receive more
 // particles, and nearby rows stay together as they move to the next shape.
-function sample(image: HTMLCanvasElement, count: number) {
+export function sample(image: HTMLCanvasElement, count: number) {
 	const map = document.createElement('canvas');
 	const w = map.width = Math.ceil(image.width/4);
 	const h = map.height = Math.ceil(image.height/4);
@@ -39,7 +39,7 @@ function sample(image: HTMLCanvasElement, count: number) {
 	return points;
 }
 
-function smooth(value: number) {
+export function smooth(value: number) {
 	const t = Math.max(0, Math.min(1, value));
 	return t*t*(3-2*t);
 }

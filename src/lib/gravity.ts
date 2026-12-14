@@ -1,6 +1,6 @@
 // Resample only the monochrome area under the pointer. Keep the original
 // alpha map so releasing the pointer restores every dot without drift.
-export function gravity(canvas: HTMLCanvasElement) {
+export function gravity(canvas: HTMLCanvasElement, useSection = false) {
 	const ctx = canvas.getContext('2d')!;
 	const { width, height } = canvas;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,7 +67,7 @@ export function gravity(canvas: HTMLCanvasElement) {
 		const follow = 1-Math.exp(-dt/45);
 		x += (targetX-x)*follow;
 		y += (targetY-y)*follow;
-		const goal = active || now < pulseUntil ? .86 : 0;
+		const goal = active || now < pulseUntil ? (useSection ? 1.1 : .86) : 0;
 		strength += (goal-strength)*(1-Math.exp(-dt/(active ? 80 : 110)));
 		restore();
 		if (!goal && strength < .005) {
@@ -99,7 +99,9 @@ export function gravity(canvas: HTMLCanvasElement) {
 		targetX = width/2 + dx*matrix.a + dy*matrix.b;
 		targetY = height/2 + dx*matrix.c + dy*matrix.d;
 		if (!strength) { x = targetX; y = targetY; }
-		radius = Math.min(200, Math.round(Math.min(145, innerWidth*.23)*scale));
+		radius = useSection
+			? Math.min(230, Math.round(Math.min(175, innerWidth*.27)*scale))
+			: Math.min(200, Math.round(Math.min(145, innerWidth*.23)*scale));
 		source ??= ctx.getImageData(0, 0, width, height);
 		if (patch?.width !== radius*2) patch = ctx.createImageData(radius*2, radius*2);
 		if (event.type === 'pointerdown' && event.pointerType === 'touch') {
@@ -117,11 +119,12 @@ export function gravity(canvas: HTMLCanvasElement) {
 
 	const listeners = new AbortController();
 	const options = { signal: listeners.signal };
-	canvas.addEventListener('pointermove', move, options);
-	canvas.addEventListener('pointerdown', move, options);
-	canvas.addEventListener('pointerleave', release, options);
-	canvas.addEventListener('pointercancel', release, options);
-	canvas.addEventListener('pointerup', release, options);
+	const target = useSection ? canvas.closest('section') ?? canvas : canvas;
+	target.addEventListener('pointermove', move, options);
+	target.addEventListener('pointerdown', move, options);
+	target.addEventListener('pointerleave', release, options);
+	target.addEventListener('pointercancel', release, options);
+	target.addEventListener('pointerup', release, options);
 	window.addEventListener('blur', release, options);
 	window.addEventListener('scroll', release, options);
 	window.addEventListener('resize', release, options);

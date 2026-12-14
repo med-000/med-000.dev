@@ -4,7 +4,7 @@ import { parseCalendar } from '#lib/calendar.ts';
 export async function GET() {
 	try {
 		const response = await fetch('https://github.com/users/med-000/contributions', {
-			headers: { 'User-Agent': 'cosmedrk.dev' },
+			headers: { 'User-Agent': 'med-000.dev' },
 			signal: AbortSignal.timeout(5000)
 		});
 		if (response.ok) {
