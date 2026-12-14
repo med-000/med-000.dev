@@ -306,9 +306,9 @@ button { cursor: pointer; color: inherit }
 }
 @media (prefers-reduced-motion: no-preference) {
 	html:has(.home) { scroll-snap-type: y mandatory }
-	.shell:has(.home) > header { scroll-snap-align: start }
-	.directory section { scroll-snap-align: start }
-	.home + footer { scroll-snap-align: end }
+	.shell:has(.home) > header { scroll-snap-align: start; scroll-snap-stop: always }
+	.directory section { scroll-snap-align: start; scroll-snap-stop: always }
+	.home + footer { scroll-snap-align: end; scroll-snap-stop: always }
 
 	@supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
 		.directory section > .copy {
