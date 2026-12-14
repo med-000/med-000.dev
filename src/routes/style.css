@@ -60,14 +60,16 @@ header {
 header nav {
 	gap: clamp(18px, 3vw, 48px);
 }
-header nav a {
+.nav-pages { display: flex; align-items: center; gap: clamp(18px, 3vw, 48px) }
+.menu-extras, .menu-theme-control, .menu-theme { display: none }
+.nav-pages a {
 	position: relative;
 	padding: 14px 0;
 	font-size: clamp(14px, 1vw, 16px);
 	color: var(--muted);
 }
-header nav a:is([aria-current], :hover, :focus-visible) { color: var(--ink) }
-header nav a::after {
+.nav-pages a:is([aria-current], :hover, :focus-visible) { color: var(--ink) }
+.nav-pages a::after {
 	content: '';
 	position: absolute;
 	bottom: 3px;
@@ -78,7 +80,7 @@ header nav a::after {
 	border-radius: 50%;
 	transform: scale(0);
 }
-header nav a:is([aria-current], :hover, :focus-visible)::after { transform: scale(1) }
+.nav-pages a:is([aria-current], :hover, :focus-visible)::after { transform: scale(1) }
 @media (width > 740px) {
 	header {
 		display: grid;
@@ -138,12 +140,25 @@ h1 {
 	letter-spacing: -.054em;
 	font-weight: 500;
 }
-.detail { padding: 10svh 0 8svh }
-.detail h1 { font-size: min(8vw, 112px); margin: .2em 0 .5em -.05em }
+.detail { position: relative; isolation: isolate; padding: 4svh 0 8svh }
+.detail > :not(canvas) { position: relative; z-index: 1 }
+.detail-scene {
+	position: absolute;
+	right: 0;
+	top: -3svh;
+	width: min(46vw, 620px);
+	height: auto;
+	filter: var(--dots-filter);
+	opacity: .3;
+	pointer-events: none;
+	mask-image: radial-gradient(ellipse, black 25%, transparent 72%);
+}
+.about-main { position: relative; isolation: isolate; flex: 1; padding: 4svh 0 8svh }
+.about-main > :not(canvas) { position: relative; z-index: 1 }
+.detail h1 { font-size: clamp(52px, 5.2vw, 76px); margin: .12em 0 .3em -.05em }
 .detail section {
 	width: 100%;
-	border-top: 1px solid var(--line);
-	padding: 32px 0;
+	padding: 0;
 	font-size: 15px;
 }
 .detail h2 { font-weight: 500; margin: 0; letter-spacing: -.03em; font-size: 26px }
@@ -154,13 +169,15 @@ h1 {
 @media (prefers-reduced-motion: no-preference) {
 	a, svg { transition: color .25s, border-color .25s, transform .3s }
 	main:not(.journey) { animation: arrive .55s ease-out }
-	header nav a::after { transition: transform .22s ease-out }
+	.nav-pages a::after { transition: transform .22s ease-out }
 	.back-top:hover svg { transform: translateY(-4px) }
 	@keyframes arrive { from { opacity: 0; transform: translateY(9px) } }
 }
 @media (max-width: 740px) {
+	.detail-scene { top: 0; width: 74vw; opacity: .17 }
 	.shell { --edge: 6vw; --header-height: 72px }
-	.theme { margin-left: auto }
+	.theme.header-theme { display: none }
+	.theme.menu-theme { display: grid }
 	.brand { font-size: min(16px, 5vw); gap: 7px }
 	.brand img { width: 30px }
 	.menu {
@@ -181,22 +198,29 @@ h1 {
 	header nav { display: none; height: auto; margin: 0 }
 	header nav.open {
 		position: absolute;
-		display: grid;
+		display: block;
 		inset: 100% calc(-1 * var(--edge)) auto;
 		background: var(--bg);
-		gap: 0;
-		padding: 12px 10vw 32px;
+		padding: 18px var(--edge) 28px;
 		border-bottom: 1px solid var(--line);
+		box-shadow: 0 20px 40px color-mix(in srgb, var(--bg) 80%, transparent);
 	}
-	header nav a { padding: 16px 0; font-size: 20px; gap: 14px }
-	header nav a::after { left: auto; right: 0; bottom: calc(50% - 2.5px) }
+	.menu-theme-control { display: block; position: absolute; top: 19px; right: var(--edge) }
+	.nav-pages { display: grid; justify-items: center; gap: 0; padding: 4px 0 18px }
+	.nav-pages a { padding: 12px 0; font-size: clamp(24px, 7vw, 30px); color: var(--ink) }
+	.nav-pages a::after { bottom: 3px }
+	.menu-extras { display: block; border-top: 1px solid var(--line); padding-top: 14px }
+	.menu-socials { display: flex; justify-content: space-around; align-items: center }
+	.menu-socials a { display: grid; place-items: center; width: 48px; height: 48px; color: var(--muted) }
+	.menu-socials a:is(:hover, :focus-visible) { color: var(--ink) }
+	.menu-socials svg { display: block; width: 24px; height: 24px }
 	footer { grid-template-columns: 1fr auto; padding: 24px 0 max(16px, env(safe-area-inset-bottom)); row-gap: 12px }
 	.phases { grid-area: 1 / 1 / 2 / -1; justify-self: center; width: 110px }
 	.signature { font-size: 11px }
 	.footer-links svg { width: 18px; height: 18px }
 	.eyebrow { font-size: 10px; gap: 10px }
-	.detail { padding: 13svh 0 5svh }
-	.detail h1 { font-size: 15vw }
+	.detail { padding: 4svh 0 5svh }
+	.detail h1 { font-size: clamp(48px, 11vw, 70px) }
 }
 
 @media (max-width: 500px) {
@@ -378,26 +402,32 @@ button { cursor: pointer; color: inherit }
 	.gallery .card:is(:hover, :focus-within) img { transform: scale(1.035) }
 }
 .bio:hover strong { text-decoration: underline; text-underline-offset: 4px }
-.timeline { list-style: none; margin: 0; padding: 0 }
-.timeline li + li { border-top: 1px solid var(--line) }
+.timeline { position: relative; list-style: none; margin: 0; padding: 0 }
+.timeline::before { content: ''; position: absolute; top: 7px; bottom: 19px; left: 6px; width: 1px; background: var(--line) }
+.timeline li { position: relative; padding-left: 32px }
+.timeline li + li { margin-top: 5px }
+.timeline-year { position: relative; display: block; margin: 0 0 4px; font: 500 14px/1.5 ui-monospace, Menlo, monospace; letter-spacing: .12em }
+.timeline-year::before { content: ''; position: absolute; top: 4px; left: -31px; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--bg) }
 .timeline a {
+	position: relative;
 	display: grid;
-	grid-template-columns: 38px minmax(0, 1fr) auto 7ch;
+	grid-template-columns: 26px minmax(0, 1fr) auto 7ch;
 	align-items: center;
-	gap: 16px;
-	padding: 20px 16px;
-	border-radius: 10px;
+	gap: 10px;
+	padding: 8px 10px;
+	border-radius: 8px;
 	font-size: 16px;
 	line-height: 1.5;
 	transition: background-color .2s ease;
 }
+.timeline a::before { content: ''; position: absolute; top: calc(50% - 3.5px); left: -29px; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 3px var(--bg) }
 .timeline a:hover { background: var(--surface-subtle) }
 .event-icon {
 	display: grid;
 	place-items: center;
-	width: 36px;
-	height: 36px;
-	font-size: 18px;
+	width: 26px;
+	height: 26px;
+	font-size: 14px;
 	border-radius: 50%;
 	border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
 	background: var(--surface-subtle);
@@ -405,24 +435,24 @@ button { cursor: pointer; color: inherit }
 }
 .tags { display: flex; gap: 6px; flex-wrap: wrap }
 .timeline .tags { justify-content: flex-end }
-.tags span { padding: 4px 8px; background: var(--surface-subtle); border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 5px; font-size: 12px; color: var(--muted) }
-.timeline time { text-align: right; margin: 0 }
+.tags span { padding: 3px 7px; background: var(--surface-subtle); border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 5px; font-size: 12px; color: var(--muted) }
+.timeline time { text-align: right; margin: 0; font-size: 13px }
 @media (min-width: 741px) and (max-width: 1100px) {
 	.directory .gallery { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(65%, 232px); overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 10px }
 	.directory .gallery .card { scroll-snap-align: start }
 }
 @media (max-width: 740px) {
-	html:has(.home) { scroll-snap-type: y proximity }
+	html:has(.home) { scroll-snap-type: none }
 	.directory section:nth-child(n) {
-		--pad-top: 20px;
-		--pad-bottom: 24px;
+		--pad-top: 36px;
+		--pad-bottom: 44px;
 		grid-template-columns: minmax(0,1fr);
-		grid-template-rows: auto auto minmax(0, 1fr);
+		grid-template-rows: auto auto;
 		align-items: start;
-		align-content: stretch;
-		min-height: 100svh;
+		align-content: start;
+		min-height: 0;
 		padding: var(--pad-top) 0 var(--pad-bottom);
-		gap: 10px;
+		gap: 20px;
 	}
 	.directory section:nth-child(n) .copy {
 		display: contents;
@@ -434,22 +464,7 @@ button { cursor: pointer; color: inherit }
 	}
 	.directory section:nth-child(n) .scene,
 	.directory section:nth-child(even) .scene {
-		position: relative;
-		z-index: 0;
-		grid-column: 1;
-		grid-row: 2;
-		left: auto;
-		right: auto;
-		top: auto;
-		margin: 8px auto 10px;
-		width: auto;
-		max-width: 100%;
-		height: clamp(104px, 17svh, 152px);
-		aspect-ratio: 1500 / 1020;
-		justify-self: center;
-		transform: none;
-		opacity: .85;
-		mask-image: none;
+		display: none;
 	}
 	.hero { flex-direction: column; justify-content: center }
 
@@ -457,10 +472,10 @@ button { cursor: pointer; color: inherit }
 	.directory h2 { font-size: clamp(40px, 11.5vw, 58px); line-height: 1 }
 	.directory h2 a { gap: 10px }
 	.directory small { white-space: nowrap }
-	.event-icon { width: 30px; height: 30px; font-size: 16px }
-	.timeline a { grid-template-columns: 32px 1fr auto; gap: 8px 12px; padding: 16px 12px; font-size: 14px }
+	.event-icon { width: 26px; height: 26px; font-size: 14px }
+	.timeline a { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 4px 8px; padding: 8px; font-size: 14px }
 	.timeline .tags { grid-area: 2 / 2 / 3 / -1; justify-content: flex-start }
-	.timeline time { font-size: 11px }
+	.timeline time { font-size: 12px }
 	.gallery .card-link:focus-visible { outline-offset: -2px }
 }
 

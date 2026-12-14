@@ -17,7 +17,6 @@ const meta = YAML.parse(match[1]);
 if (typeof meta?.title !== 'string' || typeof meta?.affiliation !== 'string' || typeof meta?.image !== 'string' || typeof meta?.summary !== 'string') {
 	throw new Error('src/about/about.md needs title, affiliation, image and summary');
 }
-const body = raw.slice(match[0].length);
 
 export const profile: Profile = {
 	title: meta.title,
@@ -25,8 +24,3 @@ export const profile: Profile = {
 	image: meta.image,
 	summary: meta.summary
 };
-
-export async function renderAbout() {
-	const { marked } = await import('marked');
-	return marked.parse(body, { async: false });
-}

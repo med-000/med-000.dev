@@ -8,6 +8,8 @@
 	import { socialIcons } from '#lib/socialIcons.ts';
 	import { mediaUrl } from '#lib/media.ts';
 	import PointerGlow from '#lib/PointerGlow.svelte';
+	import Starfield from '#lib/Starfield.svelte';
+	import { drawBody, scenes } from '#lib/celestial.ts';
 	import './style.css';
 
 	const footerLinks = [
@@ -34,6 +36,18 @@
 	}
 </script>
 
+{#snippet themeToggle(extraClass: string)}
+	<button class={`theme ${extraClass}`} aria-label="ライトモードとダークモードを切り替える" onclick={toggleTheme}>
+		<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" aria-hidden="true">
+			<g class="sun">
+				<circle cx="12" cy="12" r="4"/>
+				<path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+			</g>
+			<path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+		</svg>
+	</button>
+{/snippet}
+
 <svelte:head>
 	<link rel="icon" href={mediaUrl('/orbit.svg')} />
 	<title>{index >= 0 ? sections[index].name + ' | med-000.dev' : 'med-000.dev'}</title>
@@ -43,34 +57,45 @@
 <div class="shell" class:inner={index >= 0}>
 	<header id="top">
 		<a href="/" class="brand" onclick={() => open = false}><img hidden src={mediaUrl('/orbit.svg')} alt="" width="36" height="36"/>med-000.dev</a>
-		<button class="menu" aria-label="メニュー" aria-controls="navigation" aria-expanded={open} onclick={() => open = !open}>
+		<button class="menu" aria-label={open ? 'メニューを閉じる' : 'メニューを開く'} aria-controls="navigation" aria-expanded={open} onclick={() => open = !open}>
 			<span></span><span></span>
 		</button>
 		<nav id="navigation" aria-label="メインメニュー" class:open>
-			{#each sections as link, i}
-				<a href={link.href} aria-current={i === index ? 'page' : undefined} onclick={() => open = false}>
-					{link.name}
-				</a>
-			{/each}
+			<div class="menu-theme-control">{@render themeToggle('menu-theme')}</div>
+			<div class="nav-pages">
+				{#each sections as link, i}
+					<a href={link.href} aria-current={i === index ? 'page' : undefined} onclick={() => open = false}>
+						{link.name}
+					</a>
+				{/each}
+			</div>
+			<div class="menu-extras">
+				<div class="menu-socials">
+					{#each footerLinks as link}
+						<a href={link.href} aria-label={link.name} title={link.name} target={link.href.startsWith('https://') ? '_blank' : undefined} rel={link.href.startsWith('https://') ? 'noopener noreferrer' : undefined}>
+							<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={link.icon}/></svg>
+						</a>
+					{/each}
+				</div>
+			</div>
 		</nav>
-		<button class="theme" aria-label="ライトモードとダークモードを切り替える" onclick={toggleTheme}>
-			<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" aria-hidden="true">
-				<g class="sun">
-					<circle cx="12" cy="12" r="4"/>
-					<path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
-				</g>
-				<path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
-			</svg>
-		</button>
+		{@render themeToggle('header-theme')}
 	</header>
 	{#key index}
-		{#if index >= 0}
+		{#if index === 0}
+			<main class="about-main">
+				<Starfield detail />
+				{@render children()}
+			</main>
+		{:else if index >= 0}
 			{@const next = sections[(index + 1) % sections.length]}
 			<main class="detail">
+				<Starfield detail />
+				<canvas class="detail-scene" width="1500" height="1020" aria-hidden="true" use:drawBody={scenes[index]}></canvas>
 				<div class="eyebrow">0{index + 1} &nbsp; / &nbsp; {sections[index].label}</div>
 				<h1>{sections[index].name}</h1>
 				<section>{@render children()}</section>
-				<a class="next" href={next.href}>Next &nbsp; / &nbsp; {next.name}　→</a>
+				{#if index !== 1 && index !== 2}<a class="next" href={next.href}>Next &nbsp; / &nbsp; {next.name}　→</a>{/if}
 			</main>
 		{:else}
 			{@render children()}

@@ -32,20 +32,21 @@
 </div>
 
 <style>
-	.work-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 40px }
+	.work-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 18px }
 	.work-list article { border: 0; margin: 0; padding: 0 }
+	@media (max-width: 1100px) { .work-list { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
 	@media (max-width: 740px) { .work-list { grid-template-columns: 1fr; gap: 52px } }
 	.work-card { position: relative }
 	.card-link { position: absolute; inset: 0; z-index: 1; border-radius: 10px }
 	.work-image {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 3;
+		aspect-ratio: 16 / 10;
 		overflow: hidden;
 		border-radius: 8px;
 		border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
 		background: var(--surface-subtle);
-		margin-bottom: 20px;
+		margin-bottom: 12px;
 	}
 	.work-image img {
 		position: absolute;
@@ -57,14 +58,15 @@
 		object-fit: cover;
 		object-position: center 24%;
 	}
-	h2 { display: flex; align-items: center; gap: 10px }
+	.work-card h2 { display: flex; align-items: center; gap: 8px; font-size: 18px; overflow-wrap: anywhere }
+	.work-card p { font-size: 13px; line-height: 1.6; margin: 8px 0 12px }
 	.work-links { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0 }
 	.work-link {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 32px;
-		height: 32px;
+		width: 28px;
+		height: 28px;
 		border: 1px solid var(--line);
 		border-radius: 8px;
 		background: var(--surface);

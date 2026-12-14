@@ -6,6 +6,7 @@ export type Post = {
 	title: string;
 	date: string;
 	summary: string;
+	tags: string[];
 	image: string;
 	href: string;
 };
@@ -22,6 +23,9 @@ export const posts: Post[] = Object.entries(files).filter(([path]) => !path.spli
 	if (meta.href !== undefined && (typeof meta.href !== 'string' || !/^https?:\/\//.test(meta.href))) {
 		throw new Error(`${path} href must be an external URL`);
 	}
+	if (meta.tags !== undefined && (!Array.isArray(meta.tags) || !meta.tags.every((tag: unknown) => typeof tag === 'string'))) {
+		throw new Error(`${path} tags must be a list of strings`);
+	}
 	const external = typeof meta.href === 'string';
 	const slug = path.split('/').at(-1)!.replace(/\.md$/, '');
 	return {
@@ -29,6 +33,7 @@ export const posts: Post[] = Object.entries(files).filter(([path]) => !path.spli
 		title: meta.title,
 		date: meta.date,
 		summary: meta.summary,
+		tags: meta.tags ?? [],
 		image: typeof meta.image === 'string' ? meta.image : (external ? articleImages[slug] : undefined) ?? `/previews/articles/${slug}.png`,
 		href: meta.href ?? `/article/${slug}`
 	};

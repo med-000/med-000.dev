@@ -31,6 +31,13 @@ export function scrollSky(main: HTMLElement) {
 
 	function paint(now: number) {
 		frame = 0;
+		if (innerWidth <= 740) {
+			position = scrollY;
+			layer.hidden = true;
+			hero.style.opacity = '';
+			for (const sky of skies) sky.style.opacity = '';
+			return;
+		}
 		// Let the particles coast briefly after the native scroll comes to rest.
 		const delta = scrollY - position;
 		if (reduced.matches || Math.abs(delta) < .5 || Math.abs(delta) > innerHeight) {

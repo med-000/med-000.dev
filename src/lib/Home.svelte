@@ -4,6 +4,7 @@
 	import { scrollSky } from './scrollSky';
 	import { gravity } from './gravity';
 	import Hero from './Hero.svelte';
+	import Starfield from './Starfield.svelte';
 	import Contributions from '#lib/Contributions.svelte';
 	import TechStack from '#lib/TechStack.svelte';
 	import TagList from '#lib/TagList.svelte';
@@ -18,10 +19,6 @@
 	let backgroundList = $state<HTMLUListElement>();
 	let backgroundProbe = $state<HTMLUListElement>();
 	let backgroundCount = $state(4);
-
-	let workList = $state<HTMLDivElement>();
-	let workProbe = $state<HTMLDivElement>();
-	let workCount = $state(6);
 
 	let articleList = $state<HTMLUListElement>();
 	let articleProbe = $state<HTMLUListElement>();
@@ -67,10 +64,8 @@
 			if (cancelled) return;
 			backgroundCount = countFitting(backgroundList, backgroundProbe, 4);
 			if (innerWidth <= 740) {
-				workCount = countFitting(workList, workProbe, 2);
 				articleCount = countFitting(articleList, articleProbe, 5);
 			} else {
-				workCount = 6;
 				articleCount = 6;
 			}
 		}
@@ -87,8 +82,9 @@
 	});
 </script>
 
-{#snippet timelineItem(entry: BackgroundEntry, hidden = false)}
+{#snippet timelineItem(entry: BackgroundEntry, startsYear: boolean, hidden = false)}
 	<li {hidden}>
+		{#if startsYear}<span class="timeline-year">{entry.date.slice(0, 4)}</span>{/if}
 		<a href={'/background#event-' + entry.date}>
 			<span class="event-icon" aria-hidden="true">{entry.icon}</span>
 			<span>{entry.title}</span>
@@ -110,9 +106,9 @@
 	{/if}
 {/snippet}
 
-{#snippet workCard(entry: Work, hidden = false)}
+{#snippet workCard(entry: Work)}
 	{@const externalCard = /^https?:\/\//.test(entry.href)}
-	<div class="card" {hidden}>
+	<div class="card">
 		<a class="card-link" href={entry.href} target={externalCard ? '_blank' : undefined} rel={externalCard ? 'noopener noreferrer' : undefined} aria-label={entry.title}></a>
 		<span class="thumbnail"><img src={mediaUrl(entry.image)} loading="lazy" alt="" /></span>
 		<span class="item-title">
@@ -145,6 +141,7 @@
 		{#each sections as item, i}
 			{@const anchor = item.name.toLowerCase()}
 			<section id={anchor}>
+				<Starfield section seedOffset={i * 97} />
 				<canvas class="scene" width="1500" height="1020" aria-hidden="true" use:drawBody={scenes[i]} use:gravity={true}></canvas>
 				<div class="copy">
 					<h2>
@@ -174,24 +171,23 @@
 						{:else if item.href === '/background'}
 							<ul class="timeline" bind:this={backgroundList}>
 								{#each background as entry, i}
-									{@render timelineItem(entry, i >= backgroundCount)}
+									{@render timelineItem(entry, i === 0 || background[i - 1].date.slice(0, 4) !== entry.date.slice(0, 4), i >= backgroundCount)}
 								{/each}
 							</ul>
 							<ul class="timeline timeline-probe" aria-hidden="true" inert bind:this={backgroundProbe}>
-								{#each background as entry}
-									{@render timelineItem(entry)}
+								{#each background as entry, i}
+									{@render timelineItem(entry, i === 0 || background[i - 1].date.slice(0, 4) !== entry.date.slice(0, 4))}
 								{/each}
 							</ul>
 						{:else if item.href === '/work'}
-							<div class="gallery" bind:this={workList}>
-								{#each works.slice(0, 6) as entry, idx}
-									{@render workCard(entry, idx >= workCount)}
-								{/each}
-							</div>
-							<div class="gallery work-probe" aria-hidden="true" inert bind:this={workProbe}>
-								{#each works.slice(0, 6) as entry}
+							<div class="gallery">
+								{#each works.slice(0, 5) as entry}
 									{@render workCard(entry)}
 								{/each}
+								<a class="more-work" href="https://github.com/med-000?tab=repositories" target="_blank" rel="noopener noreferrer">
+									<span class="more-mark" aria-hidden="true">↗</span>
+									<span><strong>More on GitHub</strong><small>その他の制作物</small></span>
+								</a>
 							</div>
 						{:else}
 							<div class="gallery article-gallery">
@@ -304,10 +300,10 @@
 	.external-mark { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--muted) }
 	.section-body { display: contents }
 	#background .timeline-probe { position: absolute; inset: 0 0 auto; visibility: hidden; pointer-events: none }
-	#work .work-probe, .article-titles { display: none }
-	#work .work-probe, .article-probe { position: absolute; inset: 0 0 auto; visibility: hidden; pointer-events: none }
-	#work .gallery .card[hidden],
+	.article-titles { display: none }
+	.article-probe { position: absolute; inset: 0 0 auto; visibility: hidden; pointer-events: none }
 	.article-titles [hidden] { display: none }
+	.more-work { display: none }
 	.article-titles { list-style: none; margin: 0; padding: 0 }
 	.article-titles li + li { border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent) }
 	.article-titles a {
@@ -340,12 +336,12 @@
 		.section-body {
 			position: relative;
 			grid-column: 1;
-			grid-row: 3;
-			align-self: stretch;
+			grid-row: 2;
+			align-self: start;
 			display: flex;
 			flex-direction: column;
 			justify-content: flex-start;
-			margin-top: 4px;
+			margin-top: 0;
 			width: 100%;
 		}
 		#about .profile-row { gap: 16px }
@@ -367,6 +363,20 @@
 			padding-bottom: 0;
 		}
 		#work .gallery .card { width: 100%; padding: 11px }
+		#work .more-work {
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			min-width: 0;
+			padding: 14px;
+			border: 1px solid var(--line);
+			border-radius: 14px;
+			background: var(--surface-subtle);
+		}
+		#work .more-mark { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; font-size: 22px }
+		#work .more-work strong { display: block; font-size: 16px; line-height: 1.3 }
+		#work .more-work small { display: block; margin-top: 6px; font-size: 11px; letter-spacing: 0; white-space: normal }
+		#work .more-work:is(:hover, :focus-visible) { border-color: var(--ink) }
 		#work .thumbnail { aspect-ratio: 16 / 10; margin-bottom: 8px }
 		#work .excerpt,
 		#work :global(.tag-list) { display: none }
@@ -377,7 +387,6 @@
 		#work .work-link { width: 24px; height: 24px; border-radius: 6px }
 		#work .work-link :global(svg) { width: 14px; height: 14px }
 		#work .card-foot { justify-content: space-between; padding-top: 2px; min-height: 24px }
-		#work .work-probe { display: grid }
 		.article-gallery { display: none }
 		.article-titles { display: block }
 		.article-probe { display: block }
