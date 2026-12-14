@@ -1,0 +1,41 @@
+.composer {
+	background: light-dark(#ffffffeb, #111115eb);
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	padding: 16px 14px 12px 18px;
+}
+.composer:focus-within { border-color: var(--accent) }
+.composer .entry, .composer .agent, .composer .toolbar { display: flex; gap: 10px }
+.composer .entry { font-size: 16px; line-height: 1.6 }
+.composer textarea {
+	flex: 1;
+	min-width: 0;
+	background: transparent;
+	color: var(--ink);
+	caret-color: var(--accent);
+	font: inherit;
+	resize: none;
+	outline: 0;
+	border: 0;
+	padding: 0;
+}
+.composer textarea::placeholder { color: var(--muted); opacity: .82 }
+.composer .toolbar, .composer .agent { align-items: center }
+.composer .toolbar { justify-content: space-between; margin-top: 12px }
+.composer .agent { color: var(--muted); font-size: 13px; gap: 7px }
+.composer button:disabled {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	border: none;
+	color: var(--bg);
+	background: var(--ink);
+	opacity: .5;
+	cursor: not-allowed;
+}
+@media (max-width: 740px) {
+	.composer { padding: 12px 10px 10px 14px }
+	.composer .toolbar { margin-top: 4px }
+}
