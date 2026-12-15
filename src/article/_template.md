@@ -1,13 +1,15 @@
 ---
 title: 記事のタイトル
 date: 'YYYY-MM-DD'
+# 同日公開の記事の表示順を指定する場合は日本時間で記入します。
+# time: 'HH:MM:SS'
 author: Riki Maeda
 summary: 記事一覧とSNS共有時に表示する短い説明。
 tags: [タグ1, タグ2]
 # 外部記事を紹介する場合だけhrefを追加します。サムネイルはOGPから自動取得されます。
 # href: https://zenn.dev/example/articles/slug
 # 自動取得した画像を使わない場合だけimageを指定します。
-# image: /previews/example.png
+# image: /media/articles/example/cover.png
 ---
 
 # 大見出し（H1）
@@ -51,7 +53,7 @@ console.log(message);
 
 ---
 
-![画像の説明](/moon.png)
+![画像の説明](/media/articles/moonlight/moon.png)
 
 画像の下に説明文を追加できます。
 

@@ -66,6 +66,6 @@ Svelte のコードフェンスも、言語名を `svelte` にすれば色分け
 
 ---
 
-![暗い空に浮かぶ月](/moon.png)
+![暗い空に浮かぶ月](/media/articles/moonlight/moon.png)
 
 画像やコードも本文の幅に収め、読む流れが途切れないようにします。

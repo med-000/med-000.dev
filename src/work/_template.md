@@ -3,7 +3,8 @@ title: 作品名
 date: 'YYYY-MM-DD'
 summary: 作品一覧に表示する短い説明。
 tags: [タグ1, タグ2]
-image: /previews/example.png
+# image は任意。未指定時や読み込み失敗時は href、github の順でOGP画像を使います。
+# image: /media/works/example/cover.png
 alt: サムネイル画像の説明
 # 外部サイトへのリンクはgithub / zenn / qiita / otherにURLを書きます。右端の独立したアイコンリンクとして表示されます。
 # github: https://github.com/example/repo

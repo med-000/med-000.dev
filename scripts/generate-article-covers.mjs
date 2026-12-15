@@ -1,32 +1,15 @@
-import { access, readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { join, basename } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import YAML from 'yaml';
 
 const sourceDir = 'src/article';
-const outputDir = 'static/previews/articles';
+const outputDir = 'static/generated/covers';
 const manifestFile = 'src/lib/article-images.ts';
 const fontFile = 'scripts/fonts/NotoSansJP-Bold.ttf';
-const r2BaseUrl = (process.env.PUBLIC_R2_BASE_URL ?? '').trim().replace(/\/+$/, '');
 const userAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
-const imageExtensions = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/avif': 'avif' };
 
-async function loadAuthorIcon() {
-	try {
-		return (await readFile('static/my_glass_icon_small.png')).toString('base64');
-	} catch {
-		if (!r2BaseUrl) return null;
-		try {
-			const response = await fetchWithTimeout(`${r2BaseUrl}/my_glass_icon_small.png`);
-			if (!response.ok) return null;
-			return Buffer.from(await response.arrayBuffer()).toString('base64');
-		} catch {
-			return null;
-		}
-	}
-}
-
-const authorIcon = await loadAuthorIcon();
+const authorIcon = (await readFile('static/glasses.png')).toString('base64');
 
 function escapeXml(value) {
 	return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[char]);
@@ -51,16 +34,6 @@ function wrapTitle(title, limit = 16) {
 	return lines;
 }
 
-async function fetchWithTimeout(url, options = {}) {
-	const controller = new AbortController();
-	const timer = setTimeout(() => controller.abort(), 15000);
-	try {
-		return await fetch(url, { ...options, signal: controller.signal });
-	} finally {
-		clearTimeout(timer);
-	}
-}
-
 // Read og:image in priority order so secure URLs win over plain ones.
 function findOgImage(html, base) {
 	const tags = html.match(/<meta\b[^>]*>/gi) ?? [];
@@ -75,35 +48,23 @@ function findOgImage(html, base) {
 	return null;
 }
 
-async function downloadOgImage(href, slug) {
-	const page = await fetchWithTimeout(href, { headers: { 'user-agent': userAgent, accept: 'text/html' } });
+async function fetchOgImageUrl(href) {
+	const page = await fetch(href, {
+		headers: { 'user-agent': userAgent, accept: 'text/html' },
+		signal: AbortSignal.timeout(15000)
+	});
 	if (!page.ok) throw new Error(`page responded ${page.status}`);
-	const imageUrl = findOgImage(await page.text(), href);
-	if (!imageUrl) throw new Error('no og:image');
-	const image = await fetchWithTimeout(imageUrl, { headers: { 'user-agent': userAgent, accept: 'image/*' } });
-	if (!image.ok) throw new Error(`image responded ${image.status}`);
-	const type = image.headers.get('content-type')?.split(';')[0].trim().toLowerCase() ?? '';
-	const urlExtension = new URL(imageUrl).pathname.match(/\.([a-z0-9]+)$/i)?.[1]?.toLowerCase().replace('jpeg', 'jpg');
-	const extension = imageExtensions[type] ?? (['png', 'jpg', 'webp', 'gif', 'svg', 'avif'].includes(urlExtension) ? urlExtension : 'jpg');
-	const bytes = Buffer.from(await image.arrayBuffer());
-	if (bytes.length < 1000) throw new Error('image is too small');
-	await writeFile(join(outputDir, `${slug}.${extension}`), bytes);
-	return `/previews/articles/${slug}.${extension}`;
-}
-
-async function exists(file) {
-	try {
-		await access(file);
-		return true;
-	} catch {
-		return false;
-	}
+	const imageUrl = findOgImage(await page.text(), page.url);
+	if (!imageUrl?.startsWith('https://')) throw new Error('no HTTPS preview image');
+	return imageUrl;
 }
 
 async function generateCover({ slug, title, date, author }) {
-	const lines = wrapTitle(title);
+	let lines = wrapTitle(title);
+	const longTitle = lines.length > 3;
+	if (longTitle) lines = wrapTitle(title, 22);
 	if (lines.length > 3) throw new Error(`${slug} title is too long for the cover`);
-	const size = lines.length === 3 ? 64 : 78;
+	const size = longTitle ? 46 : lines.length === 3 ? 64 : 78;
 	const lineHeight = size * 1.38;
 	const titleSvg = lines.map((line, index) => `<text x="88" y="${215 + index * lineHeight}" font-size="${size}" fill="#111">${escapeXml(line)}</text>`).join('');
 	const authorAvatar = authorIcon
@@ -126,13 +87,6 @@ async function generateCover({ slug, title, date, author }) {
 }
 
 await mkdir(outputDir, { recursive: true });
-let previousImages = {};
-try {
-	const previous = await readFile(manifestFile, 'utf8');
-	previousImages = JSON.parse(previous.slice(previous.indexOf('{'), previous.lastIndexOf('}') + 1));
-} catch {
-	// The manifest is generated, so a missing or stale file is fine.
-}
 const articleImages = {};
 for (const filename of (await readdir(sourceDir)).filter(name => name.endsWith('.md') && !name.startsWith('_'))) {
 	const slug = basename(filename, '.md');
@@ -145,19 +99,10 @@ for (const filename of (await readdir(sourceDir)).filter(name => name.endsWith('
 	if (typeof author !== 'string') throw new Error(`${filename} author must be text`);
 	const external = typeof href === 'string' && /^https?:\/\//.test(href);
 
-	if (external) {
-		if (typeof image === 'string') continue;
-		// Reuse the downloaded preview so repeated dev/build runs stay offline-safe.
-		const previousImage = previousImages[slug];
-		if (previousImage && await exists(join('static', previousImage))) {
-			articleImages[slug] = previousImage;
-			console.log(`Reused ${previousImage} for ${slug}`);
-			continue;
-		}
+	if (external && typeof image !== 'string') {
 		try {
-			articleImages[slug] = await downloadOgImage(href, slug);
+			articleImages[slug] = await fetchOgImageUrl(href);
 			console.log(`Fetched og:image for ${slug}`);
-			continue;
 		} catch (error) {
 			console.warn(`Could not fetch og:image for ${slug}: ${error.message}`);
 		}
@@ -168,3 +113,32 @@ for (const filename of (await readdir(sourceDir)).filter(name => name.endsWith('
 
 const sorted = Object.fromEntries(Object.entries(articleImages).sort(([a], [b]) => a.localeCompare(b)));
 await writeFile(manifestFile, `// Generated by scripts/generate-article-covers.mjs\nexport const articleImages: Record<string, string> = ${JSON.stringify(sorted, null, '\t')};\n`);
+
+// Keep both previews available when a custom cover or the first preview fails to load.
+const workLinks = new Map();
+for (const filename of await readdir('src/work')) {
+	if (!filename.endsWith('.md') || filename.startsWith('_')) continue;
+	const text = await readFile(join('src/work', filename), 'utf8');
+	const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+	if (!match) throw new Error(`${filename} needs YAML frontmatter`);
+	const { href, github } = YAML.parse(match[1]);
+	for (const link of [href, github]) {
+		if (typeof link !== 'string' || !/^(\/|https?:\/\/)/.test(link)) continue;
+		const url = new URL(link, 'https://med-000.dev');
+		url.hash = '';
+		if (!workLinks.has(url.href)) workLinks.set(url.href, []);
+		workLinks.get(url.href).push(link);
+	}
+}
+
+const workImages = {};
+await Promise.all([...workLinks].map(async ([url, links]) => {
+	try {
+		const image = await fetchOgImageUrl(url);
+		for (const link of links) workImages[link] = image;
+	} catch (error) {
+		console.warn(`No Work preview for ${url}: ${error.message}`);
+	}
+}));
+const previews = JSON.stringify(workImages, Object.keys(workImages).sort(), '\t');
+await writeFile('src/lib/work-images.ts', `// Generated by scripts/generate-article-covers.mjs\nexport const workImages: Record<string, string> = ${previews};\n`);

@@ -6,7 +6,6 @@
 	import '@fontsource-variable/space-grotesk/index.css';
 	import '@fontsource/michroma/index.css';
 	import { socialIcons } from '#lib/socialIcons.ts';
-	import { mediaUrl } from '#lib/media.ts';
 	import PointerGlow from '#lib/PointerGlow.svelte';
 	import Starfield from '#lib/Starfield.svelte';
 	import { drawBody, scenes } from '#lib/celestial.ts';
@@ -49,14 +48,15 @@
 {/snippet}
 
 <svelte:head>
-	<link rel="icon" href={mediaUrl('/orbit.svg')} />
+	<link rel="icon" type="image/png" href="/glasses.png" />
+	<link rel="apple-touch-icon" href="/glasses.png" />
 	<title>{index >= 0 ? sections[index].name + ' | med-000.dev' : 'med-000.dev'}</title>
 </svelte:head>
 
 <svelte:window onkeydown={(e) => { if (e.key === 'Escape') open = false; }} />
 <div class="shell" class:inner={index >= 0}>
 	<header id="top">
-		<a href="/" class="brand" onclick={() => open = false}><img hidden src={mediaUrl('/orbit.svg')} alt="" width="36" height="36"/>med-000.dev</a>
+		<a href="/" class="brand" onclick={() => open = false}><img hidden src="/glasses.png" alt="" width="36" height="36"/>med-000.dev</a>
 		<button class="menu" aria-label={open ? 'メニューを閉じる' : 'メニューを開く'} aria-controls="navigation" aria-expanded={open} onclick={() => open = !open}>
 			<span></span><span></span>
 		</button>

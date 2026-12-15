@@ -1,4 +1,5 @@
 <script lang="ts">
+	import WorkImage from './WorkImage.svelte';
 	import '../routes/composer.css';
 	import { drawBody, scenes } from './celestial';
 	import { scrollSky } from './scrollSky';
@@ -16,9 +17,7 @@
 	import type { Post } from './posts';
 	import type { Work } from './work';
 
-	let backgroundList = $state<HTMLUListElement>();
-	let backgroundProbe = $state<HTMLUListElement>();
-	let backgroundCount = $state(4);
+	const recentBackground = background.slice(0, 6);
 
 	let articleList = $state<HTMLUListElement>();
 	let articleProbe = $state<HTMLUListElement>();
@@ -62,7 +61,6 @@
 
 		function fit() {
 			if (cancelled) return;
-			backgroundCount = countFitting(backgroundList, backgroundProbe, 4);
 			if (innerWidth <= 740) {
 				articleCount = countFitting(articleList, articleProbe, 5);
 			} else {
@@ -82,10 +80,10 @@
 	});
 </script>
 
-{#snippet timelineItem(entry: BackgroundEntry, startsYear: boolean, hidden = false)}
-	<li {hidden}>
+{#snippet timelineItem(entry: BackgroundEntry, startsYear: boolean)}
+	<li>
 		{#if startsYear}<span class="timeline-year">{entry.date.slice(0, 4)}</span>{/if}
-		<a href={'/background#event-' + entry.date}>
+		<a href={'/background#event-' + entry.slug}>
 			<span class="event-icon" aria-hidden="true">{entry.icon}</span>
 			<span>{entry.title}</span>
 			<span class="tags">{#each entry.tags as tag}<span>{tag}</span>{/each}</span>
@@ -110,7 +108,7 @@
 	{@const externalCard = /^https?:\/\//.test(entry.href)}
 	<div class="card">
 		<a class="card-link" href={entry.href} target={externalCard ? '_blank' : undefined} rel={externalCard ? 'noopener noreferrer' : undefined} aria-label={entry.title}></a>
-		<span class="thumbnail"><img src={mediaUrl(entry.image)} loading="lazy" alt="" /></span>
+		<span class="thumbnail"><WorkImage work={entry} lazy /></span>
 		<span class="item-title">
 			<strong>{entry.title}</strong>
 			{@render workLinkList(entry, 'work-links-desktop')}
@@ -169,25 +167,19 @@
 								<Contributions />
 							</div>
 						{:else if item.href === '/background'}
-							<ul class="timeline" bind:this={backgroundList}>
-								{#each background as entry, i}
-									{@render timelineItem(entry, i === 0 || background[i - 1].date.slice(0, 4) !== entry.date.slice(0, 4), i >= backgroundCount)}
+							<ul class="timeline">
+								{#each recentBackground as entry, i}
+									{@render timelineItem(entry, i === 0 || recentBackground[i - 1].date.slice(0, 4) !== entry.date.slice(0, 4))}
 								{/each}
 							</ul>
-							<ul class="timeline timeline-probe" aria-hidden="true" inert bind:this={backgroundProbe}>
-								{#each background as entry, i}
-									{@render timelineItem(entry, i === 0 || background[i - 1].date.slice(0, 4) !== entry.date.slice(0, 4))}
-								{/each}
-							</ul>
+							{#if background.length > recentBackground.length}
+								<a class="all-background" href="/background">経歴をすべて見る <span aria-hidden="true">→</span></a>
+							{/if}
 						{:else if item.href === '/work'}
 							<div class="gallery">
-								{#each works.slice(0, 5) as entry}
+								{#each works.slice(0, 6) as entry}
 									{@render workCard(entry)}
 								{/each}
-								<a class="more-work" href="https://github.com/med-000?tab=repositories" target="_blank" rel="noopener noreferrer">
-									<span class="more-mark" aria-hidden="true">↗</span>
-									<span><strong>More on GitHub</strong><small>その他の制作物</small></span>
-								</a>
 							</div>
 						{:else}
 							<div class="gallery article-gallery">
@@ -222,7 +214,7 @@
 </main>
 
 <style>
-	#work .gallery { gap: 12px }
+	#work .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
 	.card { position: relative }
 	#work .gallery .card {
 		display: flex;
@@ -259,7 +251,8 @@
 		transform: translateY(-1px);
 	}
 	#work .gallery strong { overflow-wrap: anywhere }
-	#work .thumbnail { flex-shrink: 0; aspect-ratio: 2.2 }
+	#work .thumbnail:not(:has(img)) { display: none }
+	#work .thumbnail { flex-shrink: 0; aspect-ratio: 2 / 1 }
 	#work .gallery .card:is(:hover, :focus-within) {
 		border-color: color-mix(in srgb, var(--ink) 32%, transparent);
 		box-shadow: var(--card-shadow-hover);
@@ -299,11 +292,21 @@
 	.item-title strong { min-width: 0 }
 	.external-mark { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--muted) }
 	.section-body { display: contents }
-	#background .timeline-probe { position: absolute; inset: 0 0 auto; visibility: hidden; pointer-events: none }
+	.all-background {
+		align-self: flex-start;
+		margin-left: 32px;
+		font-size: 14px;
+		color: var(--muted);
+	}
+	.all-background:hover { color: var(--ink) }
+	.all-background span { margin-left: 6px }
+	@media (max-width: 740px), (max-height: 680px) {
+		.all-background { margin-top: 14px }
+		#background .timeline li:nth-child(n+6) { display: none }
+	}
 	.article-titles { display: none }
 	.article-probe { position: absolute; inset: 0 0 auto; visibility: hidden; pointer-events: none }
 	.article-titles [hidden] { display: none }
-	.more-work { display: none }
 	.article-titles { list-style: none; margin: 0; padding: 0 }
 	.article-titles li + li { border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent) }
 	.article-titles a {
@@ -357,27 +360,9 @@
 		#work .gallery {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 10px;
-			grid-auto-flow: row;
-			grid-auto-columns: auto;
-			overflow: visible;
-			padding-bottom: 0;
 		}
 		#work .gallery .card { width: 100%; padding: 11px }
-		#work .more-work {
-			display: flex;
-			flex-direction: column;
-			justify-content: space-between;
-			min-width: 0;
-			padding: 14px;
-			border: 1px solid var(--line);
-			border-radius: 14px;
-			background: var(--surface-subtle);
-		}
-		#work .more-mark { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; font-size: 22px }
-		#work .more-work strong { display: block; font-size: 16px; line-height: 1.3 }
-		#work .more-work small { display: block; margin-top: 6px; font-size: 11px; letter-spacing: 0; white-space: normal }
-		#work .more-work:is(:hover, :focus-visible) { border-color: var(--ink) }
-		#work .thumbnail { aspect-ratio: 16 / 10; margin-bottom: 8px }
+		#work .thumbnail { margin-bottom: 8px }
 		#work .excerpt,
 		#work :global(.tag-list) { display: none }
 		#work .work-links-desktop { display: none }

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { background } from '#lib/content.ts';
 	const years = [...new Set(background.map((entry) => entry.date.slice(0, 4)))];
+	// Keep existing month links pointing to the earliest entry for that month.
+	const monthLinks = new Map(background.map(entry => [entry.date, entry.slug]));
 </script>
 
 <div class="history">
@@ -8,12 +10,12 @@
 		<div class="year-group">
 			<h2 class="year-heading">{year}</h2>
 			{#each background.filter((entry) => entry.date.startsWith(year)) as entry}
-				<article id={'event-' + entry.date}>
-					<time datetime={entry.date}>{entry.date.replace('-', '.')}</time>
+				<article id={'event-' + entry.slug}>
+					<time id={monthLinks.get(entry.date) === entry.slug ? 'event-' + entry.date : undefined} datetime={entry.date}>{entry.date.replace('-', '.')}</time>
 					<div class="event-body">
 						<h3><span aria-hidden="true">{entry.icon}</span> {entry.title}</h3>
-						<p>{entry.summary}</p>
-						<div class="tags">{#each entry.tags as tag}<span>{tag}</span>{/each}</div>
+						{#if entry.summary}<p>{entry.summary}</p>{/if}
+						{#if entry.tags.length}<div class="tags">{#each entry.tags as tag}<span>{tag}</span>{/each}</div>{/if}
 					</div>
 				</article>
 			{/each}

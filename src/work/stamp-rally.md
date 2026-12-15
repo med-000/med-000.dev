@@ -1,10 +1,11 @@
 ---
 date: '2025-11'
-title: 文化祭の電子スタンプラリー
-image: /previews/stamp-rally.svg
-href: /background#event-2025-11
-summary: 複数のサークルを巡る電子スタンプラリー。Python と Django で開発。
-tags: [Python, Django]
+title: 旭祭電子スタンプラリー
+image: /media/works/stamp-rally/cover.png
+alt: ソフきゃら！デジタルスタンプラリー2026のキャラクター一覧
+href: https://asahifes.tdu-src.com/2026/sofchara-stamp-rally/
+summary: 東京電機大学の旭祭で、ソフトウェア研究部の電子スタンプラリー企画サイトを開発・運営。来場者が複数のサークルを巡り、スマホでスタンプを集められるようにしました。
+tags: [Python, Django, 旭祭]
 ---
 
 複数のサークルを巡る電子スタンプラリーを開発しました。

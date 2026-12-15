@@ -8,7 +8,10 @@ node_modules
 .cloudflare
 /.svelte-kit
 /build
-/static
+/static/*
+!/static/glasses.png
+!/static/no-image.svg
+/archive/
 
 # OS
 .DS_Store

@@ -7,7 +7,14 @@
 	{#each articles as article}
 		<article>
 			<a href={article.href}>
-				<img src={mediaUrl(article.image)} alt="" loading="lazy" />
+				<img
+					src={mediaUrl(article.image)}
+					alt=""
+					loading="lazy"
+					onerror={({ currentTarget }) => {
+						if (currentTarget.getAttribute('src') !== article.cover) currentTarget.setAttribute('src', article.cover);
+					}}
+				/>
 				<div>
 					<time datetime={article.date}>{article.date.replaceAll('-', '.')}</time>
 					<h2>

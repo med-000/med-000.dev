@@ -7,5 +7,5 @@ tags: [AI, 開発ツール]
 # 外部記事を紹介する場合だけhrefを追加します。サムネイルはOGPから自動取得されます。
 href: https://str1ng-blog.vercel.app/string/cli-introduction
 # 自動取得した画像を使わない場合だけimageを指定します。
-# image: /previews/example.png
+# image: /media/articles/example/cover.png
 ---

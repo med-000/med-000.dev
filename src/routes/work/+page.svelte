@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { works } from '#lib/content.ts';
-	import { mediaUrl } from '#lib/media.ts';
+	import WorkImage from '#lib/WorkImage.svelte';
 	import TagList from '#lib/TagList.svelte';
 	import WorkLinkIcon from '#lib/WorkLinkIcon.svelte';
 </script>
@@ -11,7 +11,7 @@
 		<article class="project work-card">
 			<a class="card-link" href={work.href} target={externalCard ? '_blank' : undefined} rel={externalCard ? 'noopener noreferrer' : undefined} aria-label={work.title}></a>
 			<div class="work-image">
-				<img src={mediaUrl(work.image)} alt={work.alt} />
+				<WorkImage {work} />
 			</div>
 			<h2>
 				{work.title}
@@ -41,14 +41,15 @@
 	.work-image {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 16 / 10;
+		aspect-ratio: 2 / 1;
 		overflow: hidden;
 		border-radius: 8px;
 		border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
 		background: var(--surface-subtle);
 		margin-bottom: 12px;
 	}
-	.work-image img {
+	.work-image:not(:has(img)) { display: none }
+	.work-image :global(img) {
 		position: absolute;
 		inset: 0;
 		display: block;

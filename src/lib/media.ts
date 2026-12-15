@@ -5,7 +5,7 @@ export function getMediaBaseUrl(): string {
 }
 
 export function mediaUrl(path: string): string {
-	if (!path || /^(?:https?:|data:|blob:)/.test(path)) return path;
+	if (!path || !/^\/?media\//.test(path)) return path;
 	const base = getMediaBaseUrl();
 	if (!base) return path;
 	return `${base}${path.startsWith('/') ? path : `/${path}`}`;

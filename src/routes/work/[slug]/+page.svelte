@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
-	import { mediaUrl } from '#lib/media.ts';
+	import WorkImage from '#lib/WorkImage.svelte';
 	import TagList from '#lib/TagList.svelte';
 	let { data }: PageProps = $props();
 	let work = $derived(data.work);
@@ -16,7 +16,7 @@
 	<h1>{work.title}</h1>
 	<div class="work-tags"><TagList tags={work.tags} /></div>
 	<div class="work-cover">
-		<img src={mediaUrl(work.image)} alt={work.alt} />
+		<WorkImage {work} />
 	</div>
 	<p>{work.summary}</p>
 	<div class="body">{@html work.html}</div>
@@ -28,14 +28,15 @@
 	.work-cover {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 2.2;
+		aspect-ratio: 2 / 1;
 		overflow: hidden;
 		border-radius: 10px;
 		border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
 		background: var(--surface-subtle);
 		margin-bottom: 32px;
 	}
-	.work-cover img {
+	.work-cover:not(:has(img)) { display: none }
+	.work-cover :global(img) {
 		position: absolute;
 		inset: 0;
 		display: block;

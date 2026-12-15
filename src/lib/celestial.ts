@@ -1,5 +1,5 @@
-export const scenes = ['Spiral Galaxy', 'Jupiter', 'Mars', 'Ring Nebula'] as const;
-export const bodies = ['Moon', 'Saturn', 'Black Hole', ...scenes] as const;
+export const scenes = ['Spiral Galaxy', 'Jupiter', 'Supernova', 'Ring Nebula'] as const;
+export const bodies = ['Moon', 'Saturn', 'Black Hole', ...scenes, 'Mars'] as const;
 type Body = typeof bodies[number];
 
 export function drawBody(canvas: HTMLCanvasElement, body: Body) {
@@ -23,6 +23,7 @@ export function drawBody(canvas: HTMLCanvasElement, body: Body) {
 	else if (body === 'Spiral Galaxy') galaxy(brush);
 	else if (body === 'Jupiter') jupiter(brush);
 	else if (body === 'Mars') mars(brush);
+	else if (body === 'Supernova') supernova(brush);
 	else nebula(brush);
 }
 
@@ -299,5 +300,48 @@ function nebula(brush: Brush) {
 	dust(brush, 1400, () => [(random()-.5)*1240,(random()-.5)*390,.6+random()**6*3.8]);
 	ctx.beginPath();
 	brush.dot(0,0,8);
+	ctx.fill();
+}
+
+// A rippled shock front, streamers of ejecta and a bright diffraction cross.
+function supernova(brush: Brush) {
+	const { ctx, random, dot } = brush;
+	ctx.rotate(-.27);
+	const tau = Math.PI * 2;
+	const rim = (a: number) => 329 + 38*Math.sin(3*a) + 21*Math.cos(7*a)
+		+ 12*Math.sin(19*a) + 6*Math.cos(47*a);
+	dust(brush, 22000, i => {
+		const a = random()*tau;
+		const spread = random()+random()-1;
+		const r = rim(a) * (i%3 ? 1 : .77) + spread*(24 + 76*Math.sin(a*5)**2);
+		return [r*Math.cos(a)*1.14, r*Math.sin(a), .6 + 2.4*random()**2];
+	});
+	const jets = Array.from({length: 145}, () => {
+		const a = random()*tau;
+		return { a, length: rim(a)*(.48 + random()*.83), bend: (random()-.5)*.23 };
+	});
+	dust(brush, 15000, i => {
+		const jet = jets[i%jets.length];
+		const t = random();
+		const a = jet.a + jet.bend*t + (random()+random()-1)*.05;
+		return [Math.cos(a)*jet.length*t, Math.sin(a)*jet.length*t, .6 + random()**2*2.5];
+	});
+	dust(brush, 8000, () => {
+		const a = random()*tau;
+		const r = 210*random()**2;
+		return [Math.cos(a)*r, Math.sin(a)*r, .7 + random()*3*(1-r/210)];
+	});
+	for (const length of [660, 440, 238, 238]) {
+		ctx.beginPath();
+		ctx.moveTo(-length, 0);
+		ctx.quadraticCurveTo(0, -4, 0, -26);
+		ctx.quadraticCurveTo(0, -4, length, 0);
+		ctx.quadraticCurveTo(0, 4, 0, 26);
+		ctx.quadraticCurveTo(0, 4, -length, 0);
+		ctx.fill();
+		ctx.rotate(length === 440 ? Math.PI/4 : Math.PI/2);
+	}
+	ctx.beginPath();
+	dot(0, 0, 38);
 	ctx.fill();
 }

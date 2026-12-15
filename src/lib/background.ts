@@ -1,6 +1,7 @@
 import YAML from 'yaml';
 
 export type BackgroundEntry = {
+	slug: string;
 	date: string;
 	icon: string;
 	tags: string[];
@@ -17,5 +18,6 @@ export const background: BackgroundEntry[] = Object.entries(files).filter(([path
 	if (typeof meta?.title !== 'string' || typeof meta?.date !== 'string' || typeof meta?.summary !== 'string' || typeof meta?.icon !== 'string' || !Array.isArray(meta?.tags) || !meta.tags.every((tag: unknown) => typeof tag === 'string')) {
 		throw new Error(`${path} needs title, date, summary, icon and tags`);
 	}
-	return { date: meta.date, icon: meta.icon, tags: meta.tags, title: meta.title, summary: meta.summary };
+	const slug = path.split('/').at(-1)!.replace(/\.md$/, '');
+	return { slug, date: meta.date, icon: meta.icon, tags: meta.tags, title: meta.title, summary: meta.summary };
 }).sort((a, b) => b.date.localeCompare(a.date));
