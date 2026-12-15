@@ -2,6 +2,7 @@ import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { join, basename } from 'node:path';
 import YAML from 'yaml';
 import { generateCover } from './previews/article-cover.mjs';
+import { generateSiteOg } from './previews/site-og.mjs';
 import { fetchOgImageUrl } from './previews/og-image.mjs';
 
 const outputDir = 'static/generated/covers';
@@ -26,6 +27,7 @@ async function writeManifest(name, images) {
 
 await mkdir(outputDir, { recursive: true });
 await mkdir(manifestDir, { recursive: true });
+await generateSiteOg('static/generated');
 
 const articleImages = {};
 for await (const { filename, slug, meta } of documents('src/article')) {

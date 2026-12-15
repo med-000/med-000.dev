@@ -50,7 +50,7 @@
 </a>
 
 <style>
-	a { display: grid; gap: 12px; min-width: 0 }
+	a { display: grid; gap: 16px; min-width: 0 }
 	span { display: flex; justify-content: space-between; align-items: baseline; font-weight: 500 }
 	small { color: var(--muted); font: 12px ui-monospace, Menlo, monospace }
 	a:hover small { color: var(--ink) }

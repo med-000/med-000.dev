@@ -20,6 +20,10 @@
 
 	let { children }: LayoutProps = $props();
 	let index = $derived(sections.findIndex(link => link.href === page.url.pathname));
+	let siteTitle = $derived(index >= 0 ? sections[index].name + ' | med-000.dev' : 'med-000.dev');
+	let siteDescription = 'Riki Maeda のポートフォリオ。天体を Canvas で描く背景と、制作物・記事をまとめています。';
+	let siteOgImage = $derived(`${page.url.origin}/generated/site-og.png`);
+	let isArticleDetail = $derived(page.route.id === '/article/[slug]');
 	let open = $state(false);
 	afterNavigate(() => open = false);
 
@@ -38,7 +42,25 @@
 <svelte:head>
 	<link rel="icon" type="image/png" href="/glasses.png" />
 	<link rel="apple-touch-icon" href="/glasses.png" />
-	<title>{index >= 0 ? sections[index].name + ' | med-000.dev' : 'med-000.dev'}</title>
+	<title>{siteTitle}</title>
+	{#if !isArticleDetail}
+		<meta name="description" content={siteDescription} />
+		<link rel="canonical" href={page.url.href} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="med-000.dev" />
+		<meta property="og:title" content={siteTitle} />
+		<meta property="og:description" content={siteDescription} />
+		<meta property="og:url" content={page.url.href} />
+		<meta property="og:image" content={siteOgImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="med-000.dev — Portfolio & Articles" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={siteTitle} />
+		<meta name="twitter:description" content={siteDescription} />
+		<meta name="twitter:image" content={siteOgImage} />
+		<meta name="twitter:image:alt" content="med-000.dev — Portfolio & Articles" />
+	{/if}
 </svelte:head>
 
 <svelte:window onkeydown={(e) => { if (e.key === 'Escape') open = false; }} />
