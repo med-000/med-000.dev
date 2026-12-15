@@ -51,7 +51,7 @@
 		<nav id="navigation" aria-label="メインメニュー" class:open>
 			<div class="nav-pages">
 				{#each sections as link, i}
-					<a href={link.href} aria-current={i === index ? 'page' : undefined} onclick={() => open = false}>
+					<a href={link.href} aria-current={i === index ? 'page' : page.url.pathname.startsWith(link.href + '/') ? 'location' : undefined} onclick={() => open = false}>
 						{link.name}
 					</a>
 				{/each}
