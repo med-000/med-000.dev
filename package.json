@@ -1,0 +1,48 @@
+{
+	"name": "med-000.dev",
+	"version": "0.0.1",
+	"private": true,
+	"packageManager": "pnpm@10.34.10",
+	"pnpm": {
+		"onlyBuiltDependencies": [
+			"esbuild",
+			"workerd"
+		]
+	},
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"covers": "node scripts/generate-previews.mjs",
+		"predev": "pnpm covers",
+		"dev": "vite dev",
+		"prebuild": "pnpm covers",
+		"build": "vite build",
+		"postbuild": "node infra/workers/exclude-r2-media.mjs",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+	},
+	"devDependencies": {
+		"@resvg/resvg-js": "^2.6.2",
+		"@sveltejs/adapter-cloudflare": "^10.0.0",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.8"
+	},
+	"dependencies": {
+		"@fontsource-variable/space-grotesk": "^5.3.1",
+		"@fontsource/michroma": "^5.3.1",
+		"@fontsource/zen-kaku-gothic-new": "^5.3.2",
+		"highlight.js": "^11.12.0",
+		"marked": "^18.4.1",
+		"simple-icons": "^16.41.0",
+		"yaml": "^2.9.1"
+	}
+}

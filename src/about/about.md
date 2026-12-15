@@ -1,0 +1,8 @@
+---
+title: Riki Maeda
+affiliation: Student/ Junior Engineer 
+image: /glasses.png
+summary: |-
+  東京電機大学 情報システム工学科 ハンドルネームは前の田んぼ
+  web開発が趣味。研究を頑張りたい。最近は機械学習勉強してます
+---
