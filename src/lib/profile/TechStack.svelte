@@ -19,16 +19,16 @@
 </div>
 
 <style>
-	.stack { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 20px }
-	.group { min-width: 0; border-top: 1px solid var(--line); padding-top: 10px }
-	.group > span { display: block; margin-bottom: 12px; color: var(--muted); font: 11px ui-monospace, Menlo, monospace }
+	.stack { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 20px }
+	.group { min-width: 0; border-top: 1px solid var(--line); padding-top: 12px }
+	.group > span { display: block; margin-bottom: 14px; color: var(--muted); font: 11px ui-monospace, Menlo, monospace }
 	.icons { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; color: var(--muted) }
 	.icons svg { display: block; width: var(--stack-icon, 34px); height: var(--stack-icon, 34px); fill: currentColor }
 	@media (max-width: 1000px) { .stack { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 	@media (max-width: 740px) {
-		.stack { gap: 12px }
+		.stack { gap: 18px 12px }
 		.group > span { min-height: 2.6em; line-height: 1.3 }
-		.icons { gap: 10px }
+		.icons { gap: 12px }
 		.icons svg { width: 28px; height: 28px }
 	}
 </style>

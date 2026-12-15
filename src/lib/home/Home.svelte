@@ -172,9 +172,7 @@
 									{@render timelineItem(entry, i === 0 || recentBackground[i - 1].date.slice(0, 4) !== entry.date.slice(0, 4))}
 								{/each}
 							</ul>
-							{#if background.length > recentBackground.length}
-								<a class="all-background" href="/background">経歴をすべて見る <span aria-hidden="true">→</span></a>
-							{/if}
+
 						{:else if item.href === '/work'}
 							<div class="gallery">
 								{#each works.slice(0, 6) as entry}
@@ -214,7 +212,7 @@
 </main>
 
 <style>
-	#work .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+	#work .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
 	.card { position: relative }
 	#work .gallery .card {
 		display: flex;
@@ -222,14 +220,14 @@
 		background: var(--surface);
 		border: 1px solid var(--line);
 		box-shadow: var(--card-shadow);
-		padding: 12px;
-		border-radius: 14px;
+		padding: 14px;
+		border-radius: 16px;
 		min-width: 0;
 		transition: border-color .2s ease, box-shadow .2s ease;
 	}
 	.card-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit }
 	#work .gallery time { margin: 0 }
-	#work .card-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 6px }
+	#work .card-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px }
 	.work-links { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; margin-left: auto; flex-shrink: 0 }
 	.work-links-mobile { display: none }
 	.work-link {
@@ -257,9 +255,9 @@
 		border-color: color-mix(in srgb, var(--ink) 32%, transparent);
 		box-shadow: var(--card-shadow-hover);
 	}
-	.directory #about .copy { gap: 30px }
+	.directory #about .copy { gap: 36px }
 	.directory #about h2 a { position: relative }
-	#about .profile-row { grid-template-columns: minmax(0, 1fr); gap: 30px }
+	#about .profile-row { grid-template-columns: minmax(0, 1fr); gap: 36px }
 	#about .bio {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) clamp(104px, 13vw, 176px);
@@ -281,31 +279,22 @@
 		color: var(--ink);
 	}
 	#about .bio p {
-		margin-top: 16px;
+		margin-top: 18px;
 		font-size: 16px;
-		line-height: 1.8;
+		line-height: 1.85;
 		white-space: pre-line;
 	}
 	#about .bio .portrait { width: 100%; justify-self: end }
-	#work .excerpt { color: var(--muted); font-size: 15px; line-height: 1.65; margin: 6px 0; display: -webkit-box; -webkit-box-orient: vertical; line-clamp: 2; -webkit-line-clamp: 2; overflow: hidden }
+	#work .excerpt { color: var(--muted); font-size: 15px; line-height: 1.65; margin: 8px 0; display: -webkit-box; -webkit-box-orient: vertical; line-clamp: 2; -webkit-line-clamp: 2; overflow: hidden }
 	.item-title { display: flex; align-items: flex-start; gap: 6px }
 	.item-title strong { min-width: 0 }
 	.external-mark { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--muted) }
 	.section-body { display: contents }
-	.all-background {
-		align-self: flex-start;
-		margin-left: 32px;
-		font-size: 14px;
-		color: var(--muted);
-	}
-	.all-background:hover { color: var(--ink) }
-	.all-background span { margin-left: 6px }
 	@media (max-width: 740px), (max-height: 680px) {
-		.all-background { margin-top: 14px }
 		#background .timeline li:nth-child(n+6) { display: none }
 	}
 	.article-titles { display: none }
-	.article-probe { position: absolute; inset: 0 0 auto; visibility: hidden; pointer-events: none }
+	.article-probe { position: absolute; inset: 0 0 auto; height: 0; overflow: hidden; visibility: hidden; pointer-events: none }
 	.article-titles [hidden] { display: none }
 	.article-titles { list-style: none; margin: 0; padding: 0 }
 	.article-titles li + li { border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent) }
@@ -314,7 +303,7 @@
 		grid-template-columns: 10ch minmax(0, 1fr);
 		gap: 16px;
 		align-items: baseline;
-		padding: 13px 0;
+		padding: 16px 0;
 	}
 	.article-titles time {
 		margin: 0;
@@ -347,31 +336,32 @@
 			margin-top: 0;
 			width: 100%;
 		}
-		#about .profile-row { gap: 16px }
+		#about .profile-row { gap: 28px }
 		#about .bio {
 			grid-template-columns: minmax(0, 1fr);
 			justify-items: center;
 			text-align: center;
-			gap: 16px;
+			gap: 18px;
 		}
 		#about .bio .portrait { order: -1; width: 84px; justify-self: center }
 		#about .bio strong { font-size: clamp(34px, 9vw, 48px) }
-		#about .bio p { margin-top: 8px; font-size: 14px; line-height: 1.6; margin-inline: auto }
+		#about .bio .affiliation { margin-top: 12px }
+		#about .bio p { margin-top: 10px; font-size: 14px; line-height: 1.75; margin-inline: auto }
 		#work .gallery {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 10px;
+			gap: 12px;
 		}
-		#work .gallery .card { width: 100%; padding: 11px }
-		#work .thumbnail { margin-bottom: 8px }
+		#work .gallery .card { width: 100%; padding: 13px }
+		#work .thumbnail { margin-bottom: 10px }
 		#work .excerpt,
 		#work :global(.tag-list) { display: none }
 		#work .work-links-desktop { display: none }
 		#work .work-links-mobile { display: flex }
-		#work .item-title { margin-bottom: 8px }
+		#work .item-title { margin-bottom: 10px }
 		#work .gallery strong { font-size: 15px; line-height: 1.4 }
 		#work .work-link { width: 24px; height: 24px; border-radius: 6px }
 		#work .work-link :global(svg) { width: 14px; height: 14px }
-		#work .card-foot { justify-content: space-between; padding-top: 2px; min-height: 24px }
+		#work .card-foot { justify-content: space-between; padding-top: 4px; min-height: 24px }
 		.article-gallery { display: none }
 		.article-titles { display: block }
 		.article-probe { display: block }

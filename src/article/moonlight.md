@@ -6,6 +6,8 @@ summary: トップの天体を描く仕組み、Markdown での記事管理、Cl
 tags: [SvelteKit, Canvas, Cloudflare]
 ---
 
+# はじめに
+
 ポートフォリオを作り直しました。今回は、このサイトをどう作ったか、画面の実装から記事を公開するまでの流れに沿って紹介します。
 
 ## SvelteKit と TypeScript でページを作る
