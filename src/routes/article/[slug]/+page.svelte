@@ -3,8 +3,8 @@
 	import '@fontsource/zen-kaku-gothic-new/japanese-700.css';
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
-	import { absoluteMediaUrl } from '#lib/media.ts';
-	import Starfield from '#lib/Starfield.svelte';
+	import { absoluteMediaUrl } from '#lib/content/media.ts';
+	import Starfield from '#lib/sky/Starfield.svelte';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 	let post = $derived(data.post);

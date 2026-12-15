@@ -1,5 +1,5 @@
-import { workImages } from './work-images';
-import YAML from 'yaml';
+import { workImages } from '#lib/generated/work-images.ts';
+import { readCollection, renderBody } from './frontmatter.ts';
 
 export type WorkPlatform = 'github' | 'zenn' | 'qiita' | 'other';
 
@@ -19,12 +19,9 @@ export type Work = {
 	links: WorkLink[];
 };
 
-const files = import.meta.glob('/src/work/*.md', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+const entries = readCollection(import.meta.glob('/src/work/*.md', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>);
 
-export const works: Work[] = Object.entries(files).filter(([path]) => !path.split('/').at(-1)!.startsWith('_')).map(([path, raw]) => {
-	const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
-	if (!match) throw new Error(`${path} needs YAML frontmatter`);
-	const meta = YAML.parse(match[1]);
+export const works: Work[] = entries.map(({ path, slug, meta }) => {
 	if (typeof meta?.title !== 'string' || typeof meta?.date !== 'string' || typeof meta?.summary !== 'string' || !Array.isArray(meta?.tags) || !meta.tags.every((tag: unknown) => typeof tag === 'string')) {
 		throw new Error(`${path} needs title, date, summary and tags`);
 	}
@@ -43,7 +40,6 @@ export const works: Work[] = Object.entries(files).filter(([path]) => !path.spli
 		if (typeof href !== 'string' || !/^https?:\/\//.test(href)) throw new Error(`${path} ${platform} must be an http(s) URL`);
 		return [{ platform, href }];
 	});
-	const slug = path.split('/').at(-1)!.replace(/\.md$/, '');
 	return {
 		slug,
 		date: meta.date,
@@ -58,11 +54,6 @@ export const works: Work[] = Object.entries(files).filter(([path]) => !path.spli
 	};
 }).sort((a, b) => b.sortDate.localeCompare(a.sortDate) || b.date.localeCompare(a.date));
 
-export async function renderWork(slug: string) {
-	const raw = files[`/src/work/${slug}.md`];
-	if (!raw) return null;
-	const match = raw.match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/);
-	if (!match) return null;
-	const { renderMarkdown } = await import('./markdown');
-	return renderMarkdown(raw.slice(match[0].length));
+export function renderWork(slug: string) {
+	return renderBody(entries, slug);
 }

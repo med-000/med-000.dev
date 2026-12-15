@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { articles } from '#lib/content.ts';
-	import { mediaUrl } from '#lib/media.ts';
+	import { articles } from '#lib/content/index.ts';
+	import { mediaUrl } from '#lib/content/media.ts';
 </script>
 
 <div class="article-list">

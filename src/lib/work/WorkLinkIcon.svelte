@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { socialIcons } from './socialIcons';
-	import { qiitaIcon } from './qiitaIcon';
-	import type { WorkPlatform } from './work';
+	import { socialIcons } from '#lib/ui/social-icons.ts';
+	import { qiitaIcon } from '#lib/ui/qiita-icon.ts';
+	import type { WorkPlatform } from '#lib/content/works.ts';
 	let { platform }: { platform: WorkPlatform } = $props();
 	const labels = { github: 'GitHub', zenn: 'Zenn', qiita: 'Qiita', other: '外部サイト' };
 	let icon = $derived(platform === 'github' ? socialIcons.github : platform === 'zenn' ? socialIcons.zenn : qiitaIcon);

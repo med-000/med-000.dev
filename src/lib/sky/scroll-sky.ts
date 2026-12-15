@@ -1,4 +1,4 @@
-import { sample, smooth } from './particles';
+import { sample, smooth } from './particles.ts';
 
 // Keep samples stable so reversing the scroll retraces the same orbits.
 export function scrollSky(main: HTMLElement) {

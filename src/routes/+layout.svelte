@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
-	import { sections } from '#lib/sections.ts';
+	import { sections } from '#lib/ui/sections.ts';
 	import type { LayoutProps } from './$types';
 	import '@fontsource-variable/space-grotesk/index.css';
 	import '@fontsource/michroma/index.css';
-	import { socialIcons } from '#lib/socialIcons.ts';
-	import PointerGlow from '#lib/PointerGlow.svelte';
-	import Starfield from '#lib/Starfield.svelte';
-	import { drawBody, scenes } from '#lib/celestial.ts';
-	import './style.css';
+	import { socialIcons } from '#lib/ui/social-icons.ts';
+	import PointerGlow from '#lib/ui/PointerGlow.svelte';
+	import Starfield from '#lib/sky/Starfield.svelte';
+	import { drawBody, scenes } from '#lib/sky/bodies.ts';
+	import '../styles/global.css';
 
 	const footerLinks = [
 		{ name: 'GitHub', href: 'https://github.com/med-000', icon: socialIcons.github },
@@ -35,18 +35,6 @@
 	}
 </script>
 
-{#snippet themeToggle(extraClass: string)}
-	<button class={`theme ${extraClass}`} aria-label="ライトモードとダークモードを切り替える" onclick={toggleTheme}>
-		<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" aria-hidden="true">
-			<g class="sun">
-				<circle cx="12" cy="12" r="4"/>
-				<path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
-			</g>
-			<path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
-		</svg>
-	</button>
-{/snippet}
-
 <svelte:head>
 	<link rel="icon" type="image/png" href="/glasses.png" />
 	<link rel="apple-touch-icon" href="/glasses.png" />
@@ -61,7 +49,6 @@
 			<span></span><span></span>
 		</button>
 		<nav id="navigation" aria-label="メインメニュー" class:open>
-			<div class="menu-theme-control">{@render themeToggle('menu-theme')}</div>
 			<div class="nav-pages">
 				{#each sections as link, i}
 					<a href={link.href} aria-current={i === index ? 'page' : undefined} onclick={() => open = false}>
@@ -79,7 +66,15 @@
 				</div>
 			</div>
 		</nav>
-		{@render themeToggle('header-theme')}
+		<button class="theme" aria-label="ライトモードとダークモードを切り替える" onclick={toggleTheme}>
+			<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" aria-hidden="true">
+				<g class="sun">
+					<circle cx="12" cy="12" r="4"/>
+					<path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+				</g>
+				<path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+			</svg>
+		</button>
 	</header>
 	{#key index}
 		{#if index === 0}

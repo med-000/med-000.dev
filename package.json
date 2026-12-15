@@ -15,12 +15,12 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
-		"covers": "node scripts/generate-article-covers.mjs",
+		"covers": "node scripts/generate-previews.mjs",
 		"predev": "pnpm covers",
 		"dev": "vite dev",
 		"prebuild": "pnpm covers",
 		"build": "vite build",
-		"postbuild": "node scripts/exclude-r2-media.mjs",
+		"postbuild": "node infra/workers/exclude-r2-media.mjs",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",

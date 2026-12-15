@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { parseCalendar } from '#lib/calendar.ts';
+import { parseCalendar } from '#lib/contributions/calendar.ts';
 
 export async function GET() {
 	try {

@@ -11,8 +11,8 @@ r2-upload: rclone-upload
 r2-dry-run: rclone-dry-run
 
 rclone-list rclone-dry-run rclone-upload rclone-check:
-	@node scripts/upload-r2.mjs $@
+	@node infra/r2/rclone.mjs $@
 
 deploy:
 	pnpm build
-	node scripts/deploy-worker.mjs
+	node infra/workers/deploy.mjs

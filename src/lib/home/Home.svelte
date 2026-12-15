@@ -1,21 +1,21 @@
 <script lang="ts">
-	import WorkImage from './WorkImage.svelte';
-	import '../routes/composer.css';
-	import { drawBody, scenes } from './celestial';
-	import { scrollSky } from './scrollSky';
-	import { gravity } from './gravity';
+	import WorkImage from '#lib/work/WorkImage.svelte';
+	import './composer.css';
+	import { drawBody, scenes } from '#lib/sky/bodies.ts';
+	import { scrollSky } from '#lib/sky/scroll-sky.ts';
+	import { gravity } from '#lib/sky/gravity.ts';
 	import Hero from './Hero.svelte';
-	import Starfield from './Starfield.svelte';
-	import Contributions from '#lib/Contributions.svelte';
-	import TechStack from '#lib/TechStack.svelte';
-	import TagList from '#lib/TagList.svelte';
-	import WorkLinkIcon from '#lib/WorkLinkIcon.svelte';
-	import { sections } from '#lib/sections.ts';
-	import { articles, background, profile, works } from '#lib/content.ts';
-	import { mediaUrl } from './media';
-	import type { BackgroundEntry } from './background';
-	import type { Post } from './posts';
-	import type { Work } from './work';
+	import Starfield from '#lib/sky/Starfield.svelte';
+	import Contributions from '#lib/contributions/Contributions.svelte';
+	import TechStack from '#lib/profile/TechStack.svelte';
+	import TagList from '#lib/ui/TagList.svelte';
+	import WorkLinkIcon from '#lib/work/WorkLinkIcon.svelte';
+	import { sections } from '#lib/ui/sections.ts';
+	import { articles, background, profile, works } from '#lib/content/index.ts';
+	import { mediaUrl } from '#lib/content/media.ts';
+	import type { BackgroundEntry } from '#lib/content/background.ts';
+	import type { Post } from '#lib/content/articles.ts';
+	import type { Work } from '#lib/content/works.ts';
 
 	const recentBackground = background.slice(0, 6);
 

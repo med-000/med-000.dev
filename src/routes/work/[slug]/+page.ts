@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { works, renderWork } from '#lib/work.ts';
+import { works, renderWork } from '#lib/content/works.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ params }) => {

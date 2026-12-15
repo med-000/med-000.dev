@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { profile } from '#lib/content.ts';
-	import { techGroups } from '#lib/techStack.ts';
-	import { mediaUrl } from '#lib/media.ts';
+	import { profile } from '#lib/content/index.ts';
+	import { techGroups } from '#lib/profile/tech-stack.ts';
+	import { mediaUrl } from '#lib/content/media.ts';
 
 	let stage: HTMLDivElement;
 	let selected = $state('');
@@ -18,19 +18,21 @@
 		const planetsByRing = rings.map(ring => Array.from(ring.querySelectorAll<HTMLElement>('.planet')));
 		const paths = Array.from(stage.querySelectorAll<SVGPathElement>('.orbit-lines path'));
 		const motion = matchMedia('(prefers-reduced-motion: reduce)');
-		const radii = [.21, .31, .4, .47];
-		const tilts = [.95, 1.12, .8, 1.25];
-		const yaws = [-.28, .34, -.22, .42];
-		const speeds = [1 / 90, -1 / 110, 1 / 130, -1 / 150];
+		const orbits = {
+			Other:    { radius: .21, tilt: .95, yaw: -.28, speed: 1 / 90 },
+			Infra:    { radius: .31, tilt: 1.12, yaw: .34, speed: -1 / 110 },
+			Frontend: { radius: .4, tilt: .8, yaw: -.22, speed: 1 / 130 },
+			Backend:  { radius: .47, tilt: 1.25, yaw: .42, speed: -1 / 150 }
+		};
+		const groupOrbits = techGroups.map(group => orbits[group.label]);
 		let frame = 0;
 		let lastTime = 0;
 		let lastWidth = 0;
 		let lastHeight = 0;
 
 		function project(groupIndex: number, angle: number, size: number, height: number) {
-			const radius = size * radii[groupIndex];
-			const tilt = tilts[groupIndex];
-			const yaw = yaws[groupIndex];
+			const { radius: ratio, tilt, yaw } = groupOrbits[groupIndex];
+			const radius = size * ratio;
 			const x = radius * Math.cos(angle);
 			const y = radius * Math.sin(angle) * Math.cos(tilt);
 			const z = radius * Math.sin(angle) * Math.sin(tilt);
@@ -63,7 +65,7 @@
 			const time = motion.matches ? 0 : now / 1000;
 			planetsByRing.forEach((planets, groupIndex) => {
 				planets.forEach((planet, index) => {
-					const angle = 2 * Math.PI * (index / planets.length + time * speeds[groupIndex]);
+					const angle = 2 * Math.PI * (index / planets.length + time * groupOrbits[groupIndex].speed);
 					const { x, y, depth, scale, radius } = project(groupIndex, angle, size, height);
 					planet.style.left = `${x}px`;
 					planet.style.top = `${y}px`;

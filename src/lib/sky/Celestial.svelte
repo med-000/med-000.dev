@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { bodies, drawBody } from './celestial.ts';
+	import { bodies, drawBody } from './bodies.ts';
 	import { scatter } from './particles.ts';
 	import { gravity } from './gravity.ts';
 

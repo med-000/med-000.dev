@@ -1,4 +1,4 @@
-import YAML from 'yaml';
+import { parseDocument } from './frontmatter.ts';
 
 export type Profile = {
 	title: string;
@@ -11,9 +11,7 @@ const files = import.meta.glob('/src/about/*.md', { eager: true, query: '?raw', 
 
 const raw = files['/src/about/about.md'];
 if (!raw) throw new Error('src/about/about.md is missing');
-const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
-if (!match) throw new Error('src/about/about.md needs YAML frontmatter');
-const meta = YAML.parse(match[1]);
+const { meta } = parseDocument('src/about/about.md', raw);
 if (typeof meta?.title !== 'string' || typeof meta?.affiliation !== 'string' || typeof meta?.image !== 'string' || typeof meta?.summary !== 'string') {
 	throw new Error('src/about/about.md needs title, affiliation, image and summary');
 }

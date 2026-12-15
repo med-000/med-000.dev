@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
-	import WorkImage from '#lib/WorkImage.svelte';
-	import TagList from '#lib/TagList.svelte';
+	import WorkImage from '#lib/work/WorkImage.svelte';
+	import TagList from '#lib/ui/TagList.svelte';
 	let { data }: PageProps = $props();
 	let work = $derived(data.work);
 </script>

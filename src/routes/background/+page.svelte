@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { background } from '#lib/content.ts';
+	import { background } from '#lib/content/index.ts';
 	const years = [...new Set(background.map((entry) => entry.date.slice(0, 4)))];
 	// Keep existing month links pointing to the earliest entry for that month.
 	const monthLinks = new Map(background.map(entry => [entry.date, entry.slug]));

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { works } from '#lib/content.ts';
-	import WorkImage from '#lib/WorkImage.svelte';
-	import TagList from '#lib/TagList.svelte';
-	import WorkLinkIcon from '#lib/WorkLinkIcon.svelte';
+	import { works } from '#lib/content/index.ts';
+	import WorkImage from '#lib/work/WorkImage.svelte';
+	import TagList from '#lib/ui/TagList.svelte';
+	import WorkLinkIcon from '#lib/work/WorkLinkIcon.svelte';
 </script>
 
 <div class="work-list">

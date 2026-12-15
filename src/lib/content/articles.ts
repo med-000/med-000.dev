@@ -1,5 +1,5 @@
-import YAML from 'yaml';
-import { articleImages } from './article-images';
+import { readCollection, renderBody } from './frontmatter.ts';
+import { articleImages } from '#lib/generated/article-images.ts';
 
 export type Post = {
 	slug: string;
@@ -13,12 +13,9 @@ export type Post = {
 	href: string;
 };
 
-const files = import.meta.glob('/src/article/*.md', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+const entries = readCollection(import.meta.glob('/src/article/*.md', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>);
 
-export const posts: Post[] = Object.entries(files).filter(([path]) => !path.split('/').at(-1)!.startsWith('_')).map(([path, raw]) => {
-	const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
-	if (!match) throw new Error(`${path} needs YAML frontmatter`);
-	const meta = YAML.parse(match[1]);
+export const posts: Post[] = entries.map(({ path, slug, meta }) => {
 	if (typeof meta?.title !== 'string' || typeof meta?.date !== 'string' || typeof meta?.summary !== 'string') {
 		throw new Error(`${path} needs title, date and summary`);
 	}
@@ -32,7 +29,6 @@ export const posts: Post[] = Object.entries(files).filter(([path]) => !path.spli
 		throw new Error(`${path} tags must be a list of strings`);
 	}
 	const external = typeof meta.href === 'string';
-	const slug = path.split('/').at(-1)!.replace(/\.md$/, '');
 	const cover = `/generated/covers/${slug}.png`;
 	return {
 		slug,
@@ -47,11 +43,6 @@ export const posts: Post[] = Object.entries(files).filter(([path]) => !path.spli
 	};
 }).sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
 
-export async function renderPost(slug: string) {
-	const raw = files[`/src/article/${slug}.md`];
-	if (!raw) return null;
-	const match = raw.match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/);
-	if (!match) return null;
-	const { renderMarkdown } = await import('./markdown');
-	return renderMarkdown(raw.slice(match[0].length));
+export function renderPost(slug: string) {
+	return renderBody(entries, slug);
 }

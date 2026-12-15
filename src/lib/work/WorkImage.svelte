@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { mediaUrl } from '#lib/media.ts';
-	import type { Work } from '#lib/work.ts';
+	import { mediaUrl } from '#lib/content/media.ts';
+	import type { Work } from '#lib/content/works.ts';
 
 	const noImage = '/no-image.svg';
 	let { work, lazy = false }: { work: Work; lazy?: boolean } = $props();

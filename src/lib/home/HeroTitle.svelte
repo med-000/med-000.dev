@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { sections } from './sections';
+	import { sections } from '#lib/ui/sections.ts';
 
 	let input = $state('');
 	let hint = $state(0);

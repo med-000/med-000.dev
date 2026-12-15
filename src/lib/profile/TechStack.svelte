@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { techGroups } from './techStack';
+	import { techGroups } from './tech-stack.ts';
 </script>
 
 <div class="stack" aria-label="技術スタック">
