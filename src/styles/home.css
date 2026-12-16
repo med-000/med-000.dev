@@ -62,12 +62,13 @@
 	gap: 4%;
 	padding: clamp(40px, 5.5svh, 72px) 0;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (min-width: 741px) and (prefers-reduced-motion: no-preference) and (pointer: fine) {
 	html:has(.home) { scroll-snap-type: y mandatory }
 	.shell:has(.home) > header { scroll-snap-align: start; scroll-snap-stop: always }
 	.directory section { scroll-snap-align: start; scroll-snap-stop: always }
 	.home + footer { scroll-snap-align: end; scroll-snap-stop: always }
-
+}
+@media (prefers-reduced-motion: no-preference) {
 	@supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
 		.directory section > .copy {
 			animation: section-enter linear both;
@@ -176,9 +177,9 @@
 	.directory .article-gallery .card { scroll-snap-align: start }
 }
 @media (max-width: 740px) {
-	html:has(.home) { scroll-snap-type: none }
+	.directory section + section { --section-gap: clamp(20px, 6vw, 32px) }
 	.directory section:nth-child(n) {
-		--pad-top: 48px;
+		--pad-top: calc(48px + var(--section-gap, 0px));
 		--pad-bottom: 56px;
 		grid-template-columns: minmax(0,1fr);
 		grid-template-rows: auto auto;
@@ -200,7 +201,7 @@
 	.directory section:nth-child(even) .scene {
 		display: none;
 	}
-	.hero { flex-direction: column; justify-content: center }
+	.hero { flex-direction: column; justify-content: center; min-height: calc(100svh - var(--header-height)) }
 
 	.directory h2 span { width: 34px; height: 34px; flex-shrink: 0 }
 	.directory h2 { font-size: clamp(40px, 11.5vw, 58px); line-height: 1 }
