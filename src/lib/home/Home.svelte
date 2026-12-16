@@ -70,12 +70,19 @@
 
 		fit();
 		frame = requestAnimationFrame(fit);
-		window.addEventListener('resize', fit);
+		// Mobile browser controls resize the viewport while scrolling.
+		let width = innerWidth;
+		function onResize() {
+			if (width === innerWidth) return;
+			width = innerWidth;
+			fit();
+		}
+		window.addEventListener('resize', onResize);
 		document.fonts?.ready.then(fit);
 		return () => {
 			cancelled = true;
 			cancelAnimationFrame(frame);
-			window.removeEventListener('resize', fit);
+			window.removeEventListener('resize', onResize);
 		};
 	});
 </script>

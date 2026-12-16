@@ -8,6 +8,7 @@ export function scrollSky(main: HTMLElement) {
 	const skies = [...main.querySelectorAll<HTMLCanvasElement>('.scene')];
 	const panels = skies.map(canvas => canvas.closest('section')!);
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	const mobile = matchMedia('(max-width: 740px)');
 	const count = innerWidth < 741 ? 3200 : 7400;
 	const points = new WeakMap<HTMLCanvasElement, Float32Array>();
 	const drift = Float32Array.from({length: count * 2}, () => Math.random() - .5);
@@ -31,7 +32,7 @@ export function scrollSky(main: HTMLElement) {
 
 	function paint(now: number) {
 		frame = 0;
-		if (innerWidth <= 740) {
+		if (mobile.matches) {
 			position = scrollY;
 			layer.hidden = true;
 			hero.style.opacity = '';
@@ -88,9 +89,10 @@ export function scrollSky(main: HTMLElement) {
 	}
 
 	function schedule() {
-		if (!frame) frame = requestAnimationFrame(paint);
+		if (!mobile.matches && !frame) frame = requestAnimationFrame(paint);
 	}
 	function resize() {
+		if (mobile.matches) return;
 		const scale = Math.min(devicePixelRatio, 1.5);
 		layer.width = Math.round(innerWidth*scale);
 		layer.height = Math.round(innerHeight*scale);
@@ -104,9 +106,20 @@ export function scrollSky(main: HTMLElement) {
 	window.addEventListener('scroll', schedule, {passive: true});
 	window.addEventListener('resize', resize);
 	reduced.addEventListener('change', schedule);
-	resize();
+	function updateMode() {
+		if (mobile.matches) {
+			cancelAnimationFrame(frame);
+			paint(performance.now());
+		} else {
+			position = scrollY;
+			resize();
+		}
+	}
+	mobile.addEventListener('change', updateMode);
+	updateMode();
 	return { destroy() {
 		cancelAnimationFrame(frame);
+		mobile.removeEventListener('change', updateMode);
 		observer.disconnect();
 		window.removeEventListener('scroll', schedule);
 		window.removeEventListener('resize', resize);
